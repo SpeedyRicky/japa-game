@@ -1,0 +1,35 @@
+JAPA: THE GREAT ESCAPE  (v0.29)
+================================
+
+TO PLAY (no internet needed)
+  Open PLAY-JAPA.html in any web browser: Chrome, Safari, Edge or Firefox,
+  on a phone, tablet or computer. That's it.
+
+  * Everything is inside that one file: the game, all 12 routes, the music,
+    the Pidgin translation, the fonts and all 46 city maps.
+  * It makes no internet connection. The only web links are ones you choose
+    to tap: "Share on X" and the OpenStreetMap credit on the maps.
+  * Your progress is saved in that browser on that device.
+
+  On a phone: copy PLAY-JAPA.html to the phone (WhatsApp it to yourself,
+  Google Drive, USB, Bluetooth), then open it with the browser.
+
+WHAT ELSE IS IN THIS FOLDER
+  source/          The complete game project, unchanged (code, story, maps,
+                   Android app project, tests, docs). See source/README.md.
+  font-licences/   Licences for the embedded fonts (SIL Open Font Licence).
+
+TO WORK ON THE CODE (needs Node.js 22 and, once, internet to install tools)
+  cd source
+  npm ci
+  npm run dev          play at http://localhost:3000
+  npm test             run the 260 tests
+  npm run standalone   rebuild the one-file game (out/japa-standalone.html)
+
+CREDITS
+  City maps: (c) OpenStreetMap contributors, Open Database Licence (ODbL).
+  Journey map: Natural Earth (public domain).
+  Fonts: Geist, Geist Mono (Vercel) and Source Serif 4 (Adobe), SIL OFL 1.1.
+
+A game for entertainment and learning, not legal or immigration advice.
+Rules change: always check canada.ca.
