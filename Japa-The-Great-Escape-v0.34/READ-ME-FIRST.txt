@@ -1,0 +1,26 @@
+JAPA: THE GREAT ESCAPE  (v0.34)
+================================
+
+TO PLAY
+  Open PLAY-JAPA.html in any web browser (Chrome, Safari, Edge or Firefox) on a phone, tablet or computer.
+  Everything is inside that one file: the game, all routes, Level 1 (WES First), the music, the Pidgin
+  translation and the city maps. Your progress is saved in that browser on that device.
+
+  On a phone: send PLAY-JAPA.html to yourself (WhatsApp, Google Drive, USB, Bluetooth), then open it
+  with the browser.
+
+  The game plays fully offline. With no internet the text uses the phone's own font; with internet it
+  loads the game's fonts (Geist, Source Serif 4) from Google Fonts.
+
+WHAT'S IN THIS VERSION
+  Level 1: WES First, occupation (NOC) step, proof of funds kept until the decision, GCMS notes after a
+  refusal, Kawosoke only after trying the legal ways, the student checklist (DLI, PAL, passport),
+  gender and beard, "No family in Canada", Canada after landing (no generator), spoken lines with
+  subtitles, and the Gist with "Forewarned" rewards.
+
+CREDITS
+  City maps: (c) OpenStreetMap contributors, Open Database Licence (ODbL).
+  Fonts: Geist, Geist Mono, Source Serif 4 (SIL Open Font Licence).
+
+A simulation for entertainment and learning. Not legal or immigration advice: rules, fees and cutoffs
+change, so check IRCC (canada.ca) before you act.
