@@ -1,4 +1,4 @@
-// Mid-run saves: every route's run, for the signed-in player. Pure: the browser storage lives in Game.tsx.
+// Mid-run saves: every route's run, for the signed-in player. Pure: browser storage lives in Game.tsx.
 import type { AppState } from "./machine";
 import type { GameState, RouteId, ScenarioDatabase } from "./types";
 
@@ -11,7 +11,7 @@ export interface SaveFile {
   username: string;
   activeRoute: RouteId;
   runs: Partial<Record<RouteId, GameState>>;
-  /** Checksum of the runs, so a half-written or hand-edited save is detected and ignored instead of crashing the game. */
+  /** Checksum of the runs, so a half-written or hand-edited save is detected instead of crashing the game. */
   sum?: string;
   /** Routes opened by wins (outside the checksum: losing it only re-locks routes until a finished run is replayed). */
   unlocked?: RouteId[];
@@ -25,6 +25,30 @@ export function checksum(text: string): string {
 }
 
 const sumOf = (activeRoute: RouteId, runs: SaveFile["runs"]) => checksum(JSON.stringify([activeRoute, runs]));
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  value !== null && typeof value === "object" && !Array.isArray(value);
+
+/** Reject malformed state before it reaches the reducer or rendering tree. */
+function validRun(value: unknown, route: RouteId, db: ScenarioDatabase): value is GameState {
+  if (!isRecord(value)) return false;
+  const run = value as unknown as GameState;
+  if (run.activeRoute !== route || typeof run.currentSceneId !== "string" ||
+      typeof run.currentLocation !== "string" || !db.scenes[run.currentSceneId] ||
+      db.scenes[run.currentSceneId].route !== route) return false;
+
+  const coreNumbers = ["energy", "walletCad", "walletNgn", "desperation", "timeRemainingDays", "streetCred"] as const;
+  if (!coreNumbers.every((key) => typeof run[key] === "number" && Number.isFinite(run[key]))) return false;
+  if (!isRecord(run.routeStats) || !Object.values(run.routeStats).every(
+    (n) => n === undefined || (typeof n === "number" && Number.isFinite(n)),
+  )) return false;
+  if (!isRecord(run.flags) || !Object.values(run.flags).every((flag) => typeof flag === "boolean")) return false;
+  if (!Array.isArray(run.history) || !run.history.every((entry) =>
+    isRecord(entry) && typeof entry.sceneId === "string" &&
+    (entry.answer === undefined || typeof entry.answer === "string") &&
+    (entry.label === undefined || typeof entry.label === "string"),
+  )) return false;
+  return true;
+}
 
 export function makeSave(db: ScenarioDatabase, state: AppState): SaveFile | null {
   if (!state.profile) return null;
@@ -35,28 +59,32 @@ export function makeSave(db: ScenarioDatabase, state: AppState): SaveFile | null
   };
 }
 
-/** Every number in a run is finite (no NaN or Infinity from a corrupted save). */
-function sane(run: GameState): boolean {
-  const nums = [run.energy, run.walletCad, run.walletNgn, run.desperation, run.timeRemainingDays, run.streetCred,
-    ...Object.values(run.routeStats ?? {})];
-  return nums.every((n) => n === undefined || (typeof n === "number" && Number.isFinite(n)));
-}
+/** Read only runs that are structurally safe and still match today's scenario content. */
+export function readSave(
+  db: ScenarioDatabase,
+  raw: unknown,
+  username: string,
+): { activeRoute: RouteId; runs: Partial<Record<RouteId, GameState>>; unlocked: RouteId[] } | null {
+  if (!isRecord(raw)) return null;
+  const s = raw as Partial<SaveFile>;
+  if (s.version !== SAVE_VERSION || s.username !== username ||
+      typeof s.content !== "string" || !isRecord(s.runs) ||
+      typeof s.activeRoute !== "string" || !db.routes[s.activeRoute as RouteId]) return null;
 
-/** The runs from a save that still make sense with today's content; anything else starts fresh. */
-export function readSave(db: ScenarioDatabase, raw: unknown, username: string): { activeRoute: RouteId; runs: Partial<Record<RouteId, GameState>>; unlocked: RouteId[] } | null {
-  const s = raw as Partial<SaveFile> | null;
-  if (!s || s.version !== SAVE_VERSION || s.username !== username || typeof s.runs !== "object" || !s.runs) return null;
-  if (s.sum !== undefined && s.activeRoute && s.sum !== sumOf(s.activeRoute, s.runs)) return null;
+  if (s.sum !== undefined && (typeof s.sum !== "string" || s.sum !== sumOf(s.activeRoute as RouteId, s.runs))) return null;
+
   const runs: Partial<Record<RouteId, GameState>> = {};
-  for (const [route, run] of Object.entries(s.runs) as [RouteId, GameState][]) {
+  for (const [key, value] of Object.entries(s.runs)) {
+    const route = key as RouteId;
     const cfg = db.routes[route];
-    if (!cfg || cfg.status !== "playable" || !run || run.activeRoute !== route) continue;
-    if (!db.scenes[run.currentSceneId] || db.scenes[run.currentSceneId].route !== route) continue;
-    if (!Array.isArray(run.history) || typeof run.routeStats !== "object" || !sane(run)) continue;
-    runs[route] = run;
+    if (!cfg || cfg.status !== "playable" || !validRun(value, route, db)) continue;
+    runs[route] = value;
   }
   if (!Object.keys(runs).length) return null;
-  const activeRoute = s.activeRoute && runs[s.activeRoute] ? s.activeRoute : (Object.keys(runs)[0] as RouteId);
-  const unlocked = Array.isArray(s.unlocked) ? s.unlocked.filter((r): r is RouteId => typeof r === "string" && db.routes[r as RouteId]?.status === "playable") : [];
+
+  const activeRoute = runs[s.activeRoute as RouteId] ? s.activeRoute as RouteId : Object.keys(runs)[0] as RouteId;
+  const unlocked = Array.isArray(s.unlocked)
+    ? s.unlocked.filter((r): r is RouteId => typeof r === "string" && db.routes[r as RouteId]?.status === "playable")
+    : [];
   return { activeRoute, runs, unlocked };
 }
