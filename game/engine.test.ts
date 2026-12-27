@@ -1300,6 +1300,23 @@ describe("saves", () => {
     expect(restored.activeRoute).toBe("EXPRESS_ENTRY");
   });
 
+  it("rejects malformed save envelopes and ignores structurally unsafe runs", () => {
+    const app = initialState(DB, ada);
+    const file = makeSave(DB, app)!;
+    expect(readSave(DB, null, "Ada")).toBeNull();
+    expect(readSave(DB, [], "Ada")).toBeNull();
+    expect(readSave(DB, { ...file, content: 42 }, "Ada")).toBeNull();
+    expect(readSave(DB, { ...file, content: "old-scenario-version" }, "Ada")).toBeNull();
+    expect(readSave(DB, { ...file, activeRoute: "NOT_A_ROUTE" }, "Ada")).toBeNull();
+    const withoutChecksum = { ...file, sum: undefined };
+    const invalidNumbers = { ...withoutChecksum, runs: { ...withoutChecksum.runs, STUDY_PERMIT: { ...withoutChecksum.runs.STUDY_PERMIT!, energy: Number.NaN } } };
+    expect(readSave(DB, invalidNumbers, "Ada")?.runs.STUDY_PERMIT).toBeUndefined();
+    const invalidHistory = { ...withoutChecksum, runs: { ...withoutChecksum.runs, STUDY_PERMIT: { ...withoutChecksum.runs.STUDY_PERMIT!, history: [{ sceneId: 7 }] } } };
+    expect(readSave(DB, invalidHistory, "Ada")?.runs.STUDY_PERMIT).toBeUndefined();
+    const invalidFlags = { ...withoutChecksum, runs: { ...withoutChecksum.runs, STUDY_PERMIT: { ...withoutChecksum.runs.STUDY_PERMIT!, flags: { visited: "yes" } } } };
+    expect(readSave(DB, invalidFlags, "Ada")?.runs.STUDY_PERMIT).toBeUndefined();
+  });
+
   it("ignores another player's save, a broken run, and no profile", () => {
     const app = initialState(DB, ada);
     const file = makeSave(DB, app)!;
