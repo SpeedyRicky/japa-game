@@ -68,7 +68,7 @@ export function readSave(
   if (!isRecord(raw)) return null;
   const s = raw as Partial<SaveFile>;
   if (s.version !== SAVE_VERSION || s.username !== username ||
-      typeof s.content !== "string" || !isRecord(s.runs) ||
+      s.content !== db.meta.version || !isRecord(s.runs) ||
       typeof s.activeRoute !== "string" || !db.routes[s.activeRoute as RouteId]) return null;
 
   if (s.sum !== undefined && (typeof s.sum !== "string" || s.sum !== sumOf(s.activeRoute as RouteId, s.runs))) return null;
