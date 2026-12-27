@@ -47,6 +47,10 @@ screens in `app/`. Change a file, run `npm run dev`, and the game updates.
 - **Clean Japa board:** routes won without a single shady move (`game/board.ts`, `app/launch/board.ts`,
   `docs/clean-japa-board.sql`). Off unless switched on in `.env` with a Supabase project.
 
+## 3D cast
+The cast is also built as rigged, animated 3D characters (Blender): nine characters with idle, walk, wave and
+cheer animations, as `.glb` files and a `.blend`. See `art/3d/README.md`. The game itself still draws its 2D cast.
+
 ## Sign in and your profile
 Before the game, a five-step flow (`app/components/Onboarding.tsx`):
 1. **Sign in** with a username. It becomes your character's name everywhere, including name tags and cutscenes.
