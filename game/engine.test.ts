@@ -1306,6 +1306,7 @@ describe("saves", () => {
     expect(readSave(DB, null, "Ada")).toBeNull();
     expect(readSave(DB, [], "Ada")).toBeNull();
     expect(readSave(DB, { ...file, content: 42 }, "Ada")).toBeNull();
+    expect(readSave(DB, { ...file, content: "old-scenario-version" }, "Ada")).toBeNull();
     expect(readSave(DB, { ...file, activeRoute: "NOT_A_ROUTE" }, "Ada")).toBeNull();
     const withoutChecksum = { ...file, sum: undefined };
     const invalidNumbers = { ...withoutChecksum, runs: { ...withoutChecksum.runs, STUDY_PERMIT: { ...withoutChecksum.runs.STUDY_PERMIT!, energy: Number.NaN } } };
