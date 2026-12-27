@@ -23,7 +23,12 @@
   background: #000;
   animation: film-splice 0.25s ease-out both;
 }
-@media (max-width: 640px) { .film-frame { aspect-ratio: auto; height: min(64vh, 520px); } }
+@media (max-width: 640px) { .film-frame { aspect-ratio: auto; height: min(64vh, 520px); height: min(64dvh, 520px); } }
+/* Short screens (a phone held sideways, a small laptop): the 16:9 frame narrows until the frame, the controls and
+   the reel all fit the screen height, so Next shot and Skip film never fall off the bottom. */
+@media (min-width: 641px) {
+  .film-card { max-width: min(1040px, calc((100vh - 96px) * 16 / 9)); max-width: min(1040px, calc((100dvh - 96px) * 16 / 9)); }
+}
 @keyframes film-splice { from { filter: brightness(0); } to { filter: none; } }
 .film-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 

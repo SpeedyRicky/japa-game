@@ -6,6 +6,32 @@ import { grooveFor, type Style, PENTATONIC, hz, type Groove, type Mood, type Sfx
 
 const LOOKAHEAD = 0.14;
 const TICK_MS = 30;
+/** Music bus level: loud enough for a phone speaker; the compressor keeps the peaks in check. */
+const MUSIC_LEVEL = 0.5;
+
+export function newAudioContext(): AudioContext {
+  const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+  return new Ctor();
+}
+
+/** Call inside a tap or key press. Starts the context and plays one silent sample: iOS Safari only lets sound
+ *  start from inside a gesture, and keeps a context silent until something has played in one. */
+export function unlockAudio(ctx: AudioContext) {
+  if (ctx.state !== "running") void ctx.resume().catch(() => {});
+  try {
+    const src = ctx.createBufferSource();
+    src.buffer = ctx.createBuffer(1, 1, 22050);
+    src.connect(ctx.destination);
+    src.start(0);
+  } catch { /* nothing to unlock */ }
+}
+
+/** iOS 16.4+: "playback" plays the music even when the ring/silent switch is on silent, like a game app;
+ *  "ambient" follows the switch. Other browsers ignore it. */
+export function setAudioSession(music: boolean) {
+  const nav = navigator as Navigator & { audioSession?: { type: string } };
+  try { if (nav.audioSession) nav.audioSession.type = music ? "playback" : "ambient"; } catch { /* unsupported */ }
+}
 
 export interface AudioStats { notes: number; sfx: number; mood: Mood | null; running: boolean; style: Style }
 
@@ -25,9 +51,9 @@ export class AudioEngine {
   private style: Style = "afrobeat";
   readonly stats: AudioStats = { notes: 0, sfx: 0, mood: null, running: false, style: "afrobeat" };
 
-  constructor() {
-    const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    this.ctx = new Ctor();
+  /** ctx: an AudioContext already created and unlocked inside a tap (phones only allow sound to start there). */
+  constructor(ctx?: AudioContext) {
+    this.ctx = ctx ?? newAudioContext();
     const comp = this.ctx.createDynamicsCompressor();
     comp.threshold.value = -16;
     comp.ratio.value = 4;
@@ -35,7 +61,7 @@ export class AudioEngine {
     this.master.gain.value = 0.9;
     this.master.connect(comp).connect(this.ctx.destination);
     this.musicBus = this.ctx.createGain();
-    this.musicBus.gain.value = 0.32;
+    this.musicBus.gain.value = MUSIC_LEVEL;
     this.musicBus.connect(this.master);
     this.sfxBus = this.ctx.createGain();
     this.sfxBus.gain.value = 0.6;
@@ -60,7 +86,7 @@ export class AudioEngine {
   }
 
   resume() {
-    if (this.ctx.state !== "running") void this.ctx.resume();
+    if (this.ctx.state !== "running") void this.ctx.resume().catch(() => {});
   }
 
   private ambBus!: GainNode;
@@ -153,7 +179,7 @@ export class AudioEngine {
   private sfxOn = true;
   private musicVol = 1;
   private sfxVol = 1;
-  private musicLevel() { return this.musicOn ? 0.32 * this.musicVol : 0; }
+  private musicLevel() { return this.musicOn ? MUSIC_LEVEL * this.musicVol : 0; }
 
   setMusicOn(on: boolean) { this.musicOn = on; this.applyMusic(); this.applyAmbience(); }
   setSfxOn(on: boolean) { this.sfxOn = on; this.applySfx(); }

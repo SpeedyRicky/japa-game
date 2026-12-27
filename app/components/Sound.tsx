@@ -71,15 +71,28 @@ export function SoundProvider({ children }: { children: React.ReactNode }) {
     e.setSfxOn(m !== "off");
   }, []);
 
-  // Start the engine on the first gesture; give every button a soft click.
+  // Start the engine on the first gesture; give every button a soft click. Phones (iOS above all) only let sound
+  // start inside the tap itself, so the engine code loads ahead of time and the audio context is created and
+  // unlocked synchronously in the tap; the engine then plays through that context.
   useEffect(() => {
     let cancelled = false;
+    let mod: typeof import("../audio/engine") | null = null;
+    let ctx: AudioContext | null = null;
+    void import("../audio/engine").then((m) => { mod = m; }).catch(() => {});
+    const unlock = () => {
+      if (!mod || modeRef.current === "off") return;
+      try {
+        ctx ??= mod.newAudioContext();
+        mod.setAudioSession(modeRef.current === "all");
+        mod.unlockAudio(ctx);
+      } catch { /* no Web Audio */ }
+    };
     const start = async () => {
       if (modeRef.current === "off" || engine.current || cancelled) return;
-      const { AudioEngine: Engine } = await import("../audio/engine");
+      mod ??= await import("../audio/engine");
       if (cancelled || engine.current) return;
       try {
-        const e = new Engine();
+        const e = new mod.AudioEngine(ctx ?? undefined);
         engine.current = e;
         apply(e, modeRef.current);
         e.setWhere(where.current);
@@ -88,17 +101,29 @@ export function SoundProvider({ children }: { children: React.ReactNode }) {
       } catch { /* no Web Audio: play silently */ }
     };
     const onGesture = (ev: Event) => {
+      unlock();
       engine.current?.resume();
       void start();
       const el = ev.target as HTMLElement | null;
       if (ev.type === "pointerdown" && el?.closest?.("button, [role=tab], a")) engine.current?.play("click");
     };
+    // Back from another app or a locked screen: phones suspend the audio, so pick it up again.
+    const onVisible = () => { if (document.visibilityState === "visible") engine.current?.resume(); };
     window.addEventListener("pointerdown", onGesture);
+    // Touch screens count only the finger lifting (pointerup/touchend/click) as the tap that may start sound.
+    window.addEventListener("pointerup", onGesture);
+    window.addEventListener("touchend", onGesture);
+    window.addEventListener("click", onGesture);
     window.addEventListener("keydown", onGesture);
+    document.addEventListener("visibilitychange", onVisible);
     return () => {
       cancelled = true;
       window.removeEventListener("pointerdown", onGesture);
+      window.removeEventListener("pointerup", onGesture);
+      window.removeEventListener("touchend", onGesture);
+      window.removeEventListener("click", onGesture);
       window.removeEventListener("keydown", onGesture);
+      document.removeEventListener("visibilitychange", onVisible);
     };
   }, [apply]);
 
@@ -108,7 +133,10 @@ export function SoundProvider({ children }: { children: React.ReactNode }) {
     modeRef.current = m;
     setModeState(m);
     try { window.localStorage.setItem(STORAGE_KEY, m); } catch { /* ignore */ }
-    if (engine.current) apply(engine.current, m);
+    if (engine.current) {
+      apply(engine.current, m);
+      void import("../audio/engine").then((mod) => mod.setAudioSession(m === "all"));
+    }
   }, [apply]);
 
   const play = useCallback((s: Sfx) => {

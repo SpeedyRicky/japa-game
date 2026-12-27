@@ -7,8 +7,10 @@
   z-index: 60;
   display: flex;
   align-items: center;
+  align-items: safe center; /* if the card is taller than the screen, scroll from its top instead of cutting it */
   justify-content: center;
-  padding: 1rem;
+  padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  overflow-y: auto;
   background: rgb(3 3 6 / 0.92);
   backdrop-filter: blur(4px);
   animation: cine-fade 0.4s ease-out both;
@@ -38,6 +40,8 @@
   background: #000;
 }
 @media (min-width: 640px) { .cine-stage { height: 300px; } }
+/* A phone held sideways: a shorter stage so the whole cutscene card fits the screen. */
+@media (max-height: 520px) { .cine-stage { height: 170px; } }
 
 /* Say beat: a slow dolly in on you, drifting from a wide shot. */
 .cine-camera {
