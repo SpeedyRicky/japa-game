@@ -110,9 +110,9 @@ function HudMeter({ spec, value }: { spec: BarSpec; value: number }) {
   const flash = delta.n === 0 ? "" : good ? "hud-flash-up" : "hud-flash-down";
 
   return (
-    <div className={`relative overflow-hidden rounded-2xl border border-white/10 bg-white/5 px-3 py-3 backdrop-blur-md transition-transform duration-300 hover:-translate-y-1 ${theme.glow} ${flash}`}>
-      <div className="flex items-center gap-3">
-        <span className={`relative flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl ${theme.tint}`}>
+    <div className={`relative overflow-hidden rounded-2xl border border-white/10 bg-white/5 px-2.5 py-3 backdrop-blur-md min-[360px]:px-3 transition-transform duration-300 hover:-translate-y-1 ${theme.glow} ${flash}`}>
+      <div className="flex items-center gap-2 min-[360px]:gap-3">
+        <span className={`relative flex h-8 w-8 shrink-0 min-[360px]:h-10 min-[360px]:w-10 items-center justify-center rounded-2xl ${theme.tint}`}>
           {delta.n !== 0 && <span key={delta.key} className="absolute inset-0 animate-[pulse-ring_0.8s_ease-out] rounded-2xl border border-white/40" />}
           <Icon className="h-4 w-4" aria-hidden />
         </span>
