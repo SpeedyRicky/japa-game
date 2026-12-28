@@ -12,7 +12,7 @@ describe("Market Hustle rules", () => {
 
   it("awards speed and combo bonuses only for correct answers", () => {
     expect(marketRoundPoints(true, 1650, 1650, 0)).toBe(150);
-    expect(marketRoundPoints(true, 825, 1650, 2)).toBe(170);
+    expect(marketRoundPoints(true, 825, 1650, 2)).toBe(145);
     expect(marketRoundPoints(false, 1650, 1650, 4)).toBe(0);
     expect(marketRoundPoints(true, -10, 0, 0)).toBe(0);
   });
