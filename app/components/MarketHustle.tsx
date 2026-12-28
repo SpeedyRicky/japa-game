@@ -97,13 +97,16 @@ function MarketHustle({ onClose }: { onClose: () => void }) {
   const [current, setCurrent] = useState<Challenge>(() => makeChallenge("quick", 0));
 
   useEffect(() => {
-    try {
-      const saved = JSON.parse(window.localStorage.getItem(STORE_KEY) ?? "null");
-      if (saved && Number.isFinite(saved.best) && saved.best >= 0) setBest(saved.best);
-    } catch { /* local score is optional */ }
+    const restore = window.setTimeout(() => {
+      try {
+        const saved = JSON.parse(window.localStorage.getItem(STORE_KEY) ?? "null");
+        if (saved && Number.isFinite(saved.best) && saved.best >= 0) setBest(saved.best);
+      } catch { /* local score is optional */ }
+    }, 0);
     const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") onClose(); };
     window.addEventListener("keydown", onKey);
     return () => {
+      window.clearTimeout(restore);
       window.removeEventListener("keydown", onKey);
       if (nextTimer.current) window.clearTimeout(nextTimer.current);
     };
@@ -147,6 +150,7 @@ function MarketHustle({ onClose }: { onClose: () => void }) {
         }
       } else {
         const next = makeChallenge(mode, round + 1);
+        setRemainingMs(next.timeMs);
         setCurrent(next);
         setRound(round + 1);
         setLocked(false);
@@ -156,13 +160,14 @@ function MarketHustle({ onClose }: { onClose: () => void }) {
     }, 620);
   }, [phase, current, remainingMs, combo, score, lives, mode, round, meta.awarded, update]);
 
-  resolveRef.current = finishRound;
+  useEffect(() => {
+    resolveRef.current = finishRound;
+  }, [finishRound]);
 
   useEffect(() => {
     if (phase !== "playing" || locked) return;
     resolved.current = false;
     const deadline = Date.now() + current.timeMs;
-    setRemainingMs(current.timeMs);
     const ticker = window.setInterval(() => {
       const left = Math.max(0, deadline - Date.now());
       setRemainingMs(left);
@@ -176,6 +181,7 @@ function MarketHustle({ onClose }: { onClose: () => void }) {
     setMode(selected);
     const first = makeChallenge(selected, 0);
     setCurrent(first);
+    setRemainingMs(first.timeMs);
     setRound(0); setScore(0); setLives(MARKET_STARTING_LIVES); setCombo(0); setFeedback(null); setReward(0);
     setLocked(false); resolved.current = false; setPhase("playing");
   };
