@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { AlertTriangle, Check, Clock3, Coins, Eye, Hand, Heart, Shield, Sparkles, Trophy, X } from "lucide-react";
+import { AlertTriangle, Check, Clock3, Coins, Eye, Hand, Heart, Sparkles, Trophy, X } from "lucide-react";
 import { grant, dayKey, type Award } from "@/game/meta";
 import { useMeta } from "./Meta";
 import { MARKET_DAILY_REWARD_KEY, MARKET_ROUNDS, MARKET_STARTING_LIVES, marketBestScore, marketDailyReward, marketRoundPoints } from "@/game/market-hustle";
