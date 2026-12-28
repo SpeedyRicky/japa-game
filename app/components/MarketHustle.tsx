@@ -92,7 +92,7 @@ function MarketHustle({ onClose }: { onClose: () => void }) {
   const [feedback, setFeedback] = useState<{ good: boolean; text: string } | null>(null);
   const [reward, setReward] = useState(0);
   const resolved = useRef(false);
-  const nextTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const nextTimer = useRef<number | null>(null);
   const resolveRef = useRef<(choice: number) => void>(() => undefined);
   const [current, setCurrent] = useState<Challenge>(() => makeChallenge("quick", 0));
 
