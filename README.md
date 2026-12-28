@@ -48,8 +48,12 @@ screens in `app/`. Change a file, run `npm run dev`, and the game updates.
   `docs/clean-japa-board.sql`). Off unless switched on in `.env` with a Supabase project.
 
 ## 3D cast
-The cast is also built as rigged, animated 3D characters (Blender): nine characters with idle, walk, wave and
-cheer animations, as `.glb` files and a `.blend`. See `art/3d/README.md`. The game itself still draws its 2D cast.
+The cast is also built as rigged, animated 3D characters (Blender): nine characters plus a mix-and-match player
+model with every sign-up option, each with idle, walk, wave, cheer, talk and slump animations. See `art/3d/README.md`.
+Set **Animations: 3D** in the header and each choice plays as a 3D film (`app/components/film3d`): your own avatar
+walks in, says the choice, the other person answers (a split-screen call when it's family far away), the result
+lands and you reply. three.js and the models load only when 3D is chosen; if a device can't run 3D, the 2D film
+plays instead.
 
 ## Sign in and your profile
 Before the game, a five-step flow (`app/components/Onboarding.tsx`):

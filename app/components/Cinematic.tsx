@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, Suspense, createContext, lazy, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { FastForward, Mic, MicOff } from "lucide-react";
 import type { CinematicSpec, Delta, Tone } from "@/game/cinematic";
 import { FILM_MS, SPEAKER_DEFAULT, filmScript, moodOf, whoInChoice, type FilmScript } from "@/game/film";
@@ -14,8 +14,12 @@ import { useSound } from "./Sound";
 import { SceneStage } from "./Stage2D";
 import { STAGES } from "./stages";
 
-export type Speed = "full" | "quick";
-const DURATION: Record<Speed, number> = { full: FILM_MS, quick: 1300 };
+/** "3d": the film acted by the 3D cast (app/components/film3d), loaded only when chosen. */
+export type Speed = "full" | "quick" | "3d";
+const DURATION: Record<Speed, number> = { full: FILM_MS, quick: 1300, "3d": FILM_MS };
+const SPEEDS: Speed[] = ["full", "quick", "3d"];
+const SPEED_LABEL: Record<Speed, string> = { full: "Full", quick: "Quick", "3d": "3D" };
+const Film3D = lazy(() => import("./film3d/Film3D"));
 /** In the quick cutscene, the result lands this far in. */
 const REACT_AT = 0.42;
 const STORAGE_KEY = "japa.cinematic.speed";
@@ -257,6 +261,8 @@ interface Playing {
   id: number;
   /** true: the full film. false: the quick cutscene. */
   film: boolean;
+  /** The film in 3D. */
+  three?: boolean;
   script: FilmScript;
   reactor: string;
 }
@@ -279,7 +285,7 @@ export function CinematicProvider({ children }: { children: React.ReactNode }) {
     const t = window.setTimeout(() => {
       try {
         const saved = window.localStorage.getItem(STORAGE_KEY);
-        if (saved === "quick" || saved === "full") setSpeedState(saved);
+        if (saved === "quick" || saved === "full" || saved === "3d") setSpeedState(saved);
       } catch { /* private mode: keep the default */ }
     }, 0);
     return () => window.clearTimeout(t);
@@ -342,6 +348,12 @@ export function CinematicProvider({ children }: { children: React.ReactNode }) {
 
   const next = useCallback(() => goTo(shotRef.current + 1), [goTo]);
 
+  /** 3D can't run on this device: play this choice's 2D film instead. */
+  const fallback2D = useCallback(() => {
+    setCurrent((c) => (c ? { ...c, film: true, three: false } : c));
+    goTo(0);
+  }, [goTo]);
+
   const play = useCallback((req: CinematicRequest, onDone?: () => void) => {
     clearTimers();
     done.current?.(); // a previous cutscene still running: let its caller continue
@@ -356,6 +368,10 @@ export function CinematicProvider({ children }: { children: React.ReactNode }) {
     const script = filmScript(req.spec.tone, reactor, seq.current, req.spec.deltas, captionFor(req.stage, reactor), text, req.sceneId, req.canada);
     scriptRef.current = script;
     setBeat("say");
+    if (speed === "3d") {
+      setCurrent({ req, id: seq.current, film: false, three: true, script, reactor });
+      return;
+    }
     if (speed === "full") {
       setCurrent({ req, id: seq.current, film: true, script, reactor });
       goTo(0);
@@ -377,6 +393,7 @@ export function CinematicProvider({ children }: { children: React.ReactNode }) {
     if (!current) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") { e.preventDefault(); finish(); }
+      else if (current.three) return; // the 3D film moves on by itself
       else if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
         if (current.film) next(); else finish();
@@ -394,24 +411,33 @@ export function CinematicProvider({ children }: { children: React.ReactNode }) {
         <FilmView key={current.id} req={current.req} index={shot} reactor={current.reactor} script={current.script} seed={current.id}
           onSkip={finish} onNext={next} />
       ) : null}
-      {current && !current.film ? (
+      {current && current.three ? (
+        <Suspense fallback={<div className="cine-backdrop film-backdrop"><div className="film-card"><div className="film-frame film-3d"><div className="film-3d-loading">Loading 3D…</div></div></div></div>}>
+          <Film3D key={current.id} req={current.req} script={current.script}
+            speaker={t(current.script.moment?.giverName ?? captionFor(current.req.stage, current.reactor) ?? SPEAKER_DEFAULT[current.script.circle])}
+            particles={<Particles tone={current.req.spec.tone} money={current.req.spec.money} seed={current.id} />}
+            onReact={() => react(current.req)} onDone={finish} onFallback={fallback2D} />
+        </Suspense>
+      ) : null}
+      {current && !current.film && !current.three ? (
         <CinematicView key={current.id} req={current.req} beat={beat} ms={DURATION.quick} seed={current.id} onSkip={finish} />
       ) : null}
     </CinematicContext.Provider>
   );
 }
 
-/** Header switch between full and quick cutscenes. */
+/** Header switch between the full film, the quick cutscene and the 3D film. */
 export function SpeedToggle() {
   const { speed, setSpeed } = useCinematic();
+  const nextSpeed = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length];
   return (
     <button
       type="button"
-      onClick={() => setSpeed(speed === "full" ? "quick" : "full")}
+      onClick={() => setSpeed(nextSpeed)}
       className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-zinc-200 transition hover:border-amber-300/60 hover:text-white"
-      aria-label={`Animations: ${speed}. Switch to ${speed === "full" ? "quick" : "full"}`}
+      aria-label={`Animations: ${SPEED_LABEL[speed]}. Switch to ${SPEED_LABEL[nextSpeed]}`}
     >
-      Animations: {speed === "full" ? "Full" : "Quick"}
+      Animations: {SPEED_LABEL[speed]}
     </button>
   );
 }
