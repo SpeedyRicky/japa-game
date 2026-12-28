@@ -70,11 +70,12 @@ export function Tutorial({ forceOpen, onClose }: { forceOpen: boolean; onClose: 
   );
 }
 
-export function HelpButton({ onClick }: { onClick: () => void }) {
+/** The help button; `label` shows the words too (in the More list on phones). */
+export function HelpButton({ onClick, label = false }: { onClick: () => void; label?: boolean }) {
   return (
     <button type="button" onClick={onClick} aria-label="How to play"
-      className="inline-flex shrink-0 items-center rounded-full border border-white/15 bg-white/5 p-1.5 text-zinc-300 hover:border-amber-300/60 hover:text-white">
-      <CircleHelp className="h-4 w-4" />
+      className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-white/5 p-1.5 text-xs font-semibold text-zinc-300 hover:border-amber-300/60 hover:text-white">
+      <CircleHelp className="h-4 w-4" />{label ? " How to play" : null}
     </button>
   );
 }

@@ -179,7 +179,22 @@ export class AudioEngine {
   private sfxOn = true;
   private musicVol = 1;
   private sfxVol = 1;
-  private musicLevel() { return this.musicOn ? MUSIC_LEVEL * this.musicVol : 0; }
+  /** The game's own soundtrack; silent while the player's own songs play. */
+  private musicLevel() { return this.musicOn && !this.ownActive ? MUSIC_LEVEL * this.musicVol : 0; }
+
+  // The player's own songs (app/audio/mymusic.ts), routed through here so the music slider and mute apply.
+  private ownGain: GainNode | null = null;
+  private ownActive = false;
+  /** Connects the element that plays the player's own songs. Once per page. */
+  attachOwn(el: HTMLAudioElement | null) {
+    if (!el || this.ownGain) return;
+    this.ownGain = this.ctx.createGain();
+    this.ownGain.gain.value = 0;
+    this.ownGain.connect(this.master);
+    try { this.ctx.createMediaElementSource(el).connect(this.ownGain); } catch { /* already routed */ }
+  }
+  /** Own songs on: the soundtrack fades out and the songs play at the music volume. */
+  setOwnActive(on: boolean) { this.ownActive = on; this.applyMusic(); }
 
   setMusicOn(on: boolean) { this.musicOn = on; this.applyMusic(); this.applyAmbience(); }
   setSfxOn(on: boolean) { this.sfxOn = on; this.applySfx(); }
@@ -197,6 +212,7 @@ export class AudioEngine {
     const now = this.ctx.currentTime;
     this.musicBus.gain.cancelScheduledValues(now);
     this.musicBus.gain.setTargetAtTime(this.musicLevel(), now, 0.25);
+    this.ownGain?.gain.setTargetAtTime(this.musicOn && this.ownActive ? 0.75 * this.musicVol : 0, now, 0.25);
     if (this.track) this.track.volume = this.musicOn ? 0.5 * this.musicVol : 0;
   }
 

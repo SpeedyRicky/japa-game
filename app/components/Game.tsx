@@ -30,6 +30,7 @@ import { makeSave, readSave } from "@/game/save";
 import { eligibility } from "@/game/eligibility";
 import { LockedModal, PLAYABLE_COUNT, PathwaysProvider, openCount } from "./Pathways";
 import { JourneyButton } from "./maps/Journey";
+import { MoreMenu, useWide } from "./HeaderMenu";
 
 const PROFILE_KEY = "japa.profile.v1";
 const SAVE_KEY = "japa.save.v1";
@@ -186,6 +187,27 @@ function GameScreen({ state, dispatch, onEdit, onSignOut }: {
   const profile = state.profile;
   const access = eligibility(profile, state.unlocked);
   const [why, setWhy] = useState<RouteId | "all" | null>(null);
+  // Phones show Pathways, sound and More in the header; the rest opens as a list from More.
+  const wide = useWide();
+  const extras = (
+    <>
+      <JourneyButton run={run} runs={state.runs} />
+      <InstallButton />
+      <LanguageToggle />
+      <HelpButton onClick={() => setHelpOpen(true)} label={!wide} />
+      <GistButton route={state.activeRoute} />
+      <MetaChip dispatch={dispatch} run={run} />
+      <EndingsButton />
+      <SpeedToggle />
+      <button
+        type="button"
+        onClick={() => dispatch({ type: "RESTART" })}
+        className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-zinc-200 transition hover:-translate-y-0.5 hover:border-amber-300/60 hover:text-white active:scale-95"
+      >
+        <RotateCcw className="h-3.5 w-3.5" /> Reset run
+      </button>
+    </>
+  );
 
   return (
     <PathwaysProvider value={access}>
@@ -255,22 +277,8 @@ function GameScreen({ state, dispatch, onEdit, onSignOut }: {
               <MapIcon className="h-3.5 w-3.5 text-emerald-300" /> Pathways {openCount(access)}/{PLAYABLE_COUNT}
             </button>
           ) : null}
-          <JourneyButton run={run} runs={state.runs} />
-          <InstallButton />
-          <LanguageToggle />
-          <HelpButton onClick={() => setHelpOpen(true)} />
-          <GistButton route={state.activeRoute} />
-          <MetaChip dispatch={dispatch} run={run} />
-          <EndingsButton />
           <SoundToggle />
-          <SpeedToggle />
-          <button
-            type="button"
-            onClick={() => dispatch({ type: "RESTART" })}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-zinc-200 transition hover:-translate-y-0.5 hover:border-amber-300/60 hover:text-white active:scale-95"
-          >
-            <RotateCcw className="h-3.5 w-3.5" /> Reset run
-          </button>
+          {wide ? extras : <MoreMenu>{extras}</MoreMenu>}
           </div>
         </div>
         {run && (
