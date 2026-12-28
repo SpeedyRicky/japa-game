@@ -31,6 +31,7 @@ import { eligibility } from "@/game/eligibility";
 import { LockedModal, PLAYABLE_COUNT, PathwaysProvider, openCount } from "./Pathways";
 import { JourneyButton } from "./maps/Journey";
 import { MoreMenu, useWide } from "./HeaderMenu";
+import { MarketHustleButton } from "./MarketHustle";
 
 const PROFILE_KEY = "japa.profile.v1";
 const SAVE_KEY = "japa.save.v1";
@@ -192,6 +193,7 @@ function GameScreen({ state, dispatch, onEdit, onSignOut }: {
   const extras = (
     <>
       <JourneyButton run={run} runs={state.runs} />
+      <MarketHustleButton />
       <InstallButton />
       <LanguageToggle />
       <HelpButton onClick={() => setHelpOpen(true)} label={!wide} />
