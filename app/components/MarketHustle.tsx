@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { AlertTriangle, Check, Clock3, Coins, Eye, Hand, Heart, Shield, Sparkles, Trophy, X } from "lucide-react";
 import { grant, dayKey, type Award } from "@/game/meta";
 import { useMeta } from "./Meta";
+import { MARKET_DAILY_REWARD_KEY, MARKET_ROUNDS, MARKET_STARTING_LIVES, marketBestScore, marketDailyReward, marketRoundPoints } from "@/game/market-hustle";
 
 type Mode = "quick" | "watch" | "mayhem";
 type Phase = "intro" | "playing" | "result";
@@ -17,13 +18,11 @@ type Challenge = {
   timeMs: number;
   explanation: string;
 };
-const ROUNDS = 6;
 const MODE_INFO: Record<Mode, { name: string; subtitle: string; icon: typeof Hand; detail: string }> = {
   quick: { name: "Quick Fingers", subtitle: "Fast reactions", icon: Hand, detail: "Spot the sneaky hand before it reaches the wallet." },
   watch: { name: "Don't Get Caught", subtitle: "Eyes on the crowd", icon: Eye, detail: "Ignore the noise and identify the suspicious distraction." },
   mayhem: { name: "Market Mayhem", subtitle: "Anything can happen", icon: AlertTriangle, detail: "Handle six ridiculous market surprises without losing your wallet." },
 };
-const pick = <T,>(items: T[]) => items[Math.floor(Math.random() * items.length)];
 const shuffle = <T,>(items: T[]) => [...items].sort(() => Math.random() - 0.5);
 
 function makeChallenge(mode: Mode, id: number): Challenge {
@@ -95,8 +94,7 @@ function MarketHustle({ onClose }: { onClose: () => void }) {
   const resolved = useRef(false);
   const nextTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const resolveRef = useRef<(choice: number) => void>(() => undefined);
-  const challenge = useRef<Challenge>(makeChallenge("quick", 0));
-  const [current, setCurrent] = useState<Challenge>(challenge.current);
+  const [current, setCurrent] = useState<Challenge>(() => makeChallenge("quick", 0));
 
   useEffect(() => {
     try {
@@ -116,7 +114,7 @@ function MarketHustle({ onClose }: { onClose: () => void }) {
     resolved.current = true;
     setLocked(true);
     const good = choice === current.correct;
-    const gained = good ? 100 + Math.max(0, Math.round((remainingMs / current.timeMs) * 50)) + combo * 10 : 0;
+    const gained = marketRoundPoints(good, remainingMs, current.timeMs, combo);
     const nextScore = score + gained;
     const nextLives = good ? lives : lives - 1;
     setScore(nextScore);
@@ -127,17 +125,17 @@ function MarketHustle({ onClose }: { onClose: () => void }) {
       text: good ? (mode === "mayhem" ? current.explanation : "Nice catch! You kept your belongings safe.") : "Too slow! The market is full of distractions.",
     });
     nextTimer.current = window.setTimeout(() => {
-      if (round + 1 >= ROUNDS || nextLives <= 0) {
+      if (round + 1 >= MARKET_ROUNDS || nextLives <= 0) {
         setPhase("result");
         setBest((previous) => {
-          const updated = Math.max(previous, nextScore);
+          const updated = marketBestScore(previous, nextScore);
           try { window.localStorage.setItem(STORE_KEY, JSON.stringify({ best: updated })); } catch { /* optional */ }
           return updated;
         });
         const day = dayKey(new Date());
-        const key = `market-hustle|${day}`;
+        const key = MARKET_DAILY_REWARD_KEY(day);
         if (!meta.awarded.includes(key)) {
-          const points = nextScore >= 400 && nextLives > 0 ? 20 : 10;
+          const points = marketDailyReward(nextScore, nextLives);
           const award: Award = {
             key, total: points,
             lines: [{ label: nextScore >= 400 && nextLives > 0 ? "Market Guardian: strong run" : "Market Hustle: first try today", jp: points }],
@@ -149,7 +147,6 @@ function MarketHustle({ onClose }: { onClose: () => void }) {
         }
       } else {
         const next = makeChallenge(mode, round + 1);
-        challenge.current = next;
         setCurrent(next);
         setRound(round + 1);
         setLocked(false);
@@ -178,9 +175,8 @@ function MarketHustle({ onClose }: { onClose: () => void }) {
     if (nextTimer.current) window.clearTimeout(nextTimer.current);
     setMode(selected);
     const first = makeChallenge(selected, 0);
-    challenge.current = first;
     setCurrent(first);
-    setRound(0); setScore(0); setLives(3); setCombo(0); setFeedback(null); setReward(0);
+    setRound(0); setScore(0); setLives(MARKET_STARTING_LIVES); setCombo(0); setFeedback(null); setReward(0);
     setLocked(false); resolved.current = false; setPhase("playing");
   };
 
@@ -240,7 +236,7 @@ function MarketHustle({ onClose }: { onClose: () => void }) {
           {phase === "playing" ? (
             <div>
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <div><p className="text-[10px] font-black uppercase tracking-[0.2em] text-orange-200">{MODE_INFO[mode].name} · {current.kicker}</p><p className="mt-1 text-sm font-semibold text-zinc-300">Moment {round + 1} of {ROUNDS}</p></div>
+                <div><p className="text-[10px] font-black uppercase tracking-[0.2em] text-orange-200">{MODE_INFO[mode].name} · {current.kicker}</p><p className="mt-1 text-sm font-semibold text-zinc-300">Moment {round + 1} of {MARKET_ROUNDS}</p></div>
                 <div className="flex items-center gap-3 text-sm font-bold text-white">
                   <span className="font-mono text-orange-100">{score} pts</span>
                   <span className="flex gap-1" aria-label={`${lives} chances remaining`}>{[0,1,2].map((n) => <Heart key={n} className={`h-4 w-4 ${n < lives ? "fill-rose-400 text-rose-400" : "text-zinc-700"}`} />)}</span>
