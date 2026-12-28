@@ -69,10 +69,27 @@ def hex_rgba(h):
 _mats = {}
 
 
+# Colour roles for the mix-and-match player: a colour written "@skin" makes one material named "skin", which the
+# game recolours at runtime from the player's own choices. The hex here is only the default look.
+ROLE_DEFAULTS = {"skin": "#8d4a24", "hair": "#111827", "outfit": "#16a34a", "pants": "#1e3a8a",
+                 "headwear": "#f59e0b", "accent": "#f59e0b", "stubble": "#3a2a22"}
+
+
 def mat(color, rough=0.62, name=None):
     key = (color, rough)
     if key in _mats:
         return _mats[key]
+    if color.startswith("@"):
+        role = color[1:]
+        m = bpy.data.materials.new(role)
+        color = ROLE_DEFAULTS[role]
+        m.use_nodes = True
+        bsdf = m.node_tree.nodes.get("Principled BSDF")
+        bsdf.inputs["Base Color"].default_value = hex_rgba(color)
+        bsdf.inputs["Roughness"].default_value = rough
+        m.diffuse_color = hex_rgba(color)
+        _mats[key] = m
+        return m
     m = bpy.data.materials.new(name or f"japa_{color.lstrip('#')}")
     m.use_nodes = True
     bsdf = m.node_tree.nodes.get("Principled BSDF")
@@ -492,6 +509,27 @@ def make_actions(arm):
         (19, P(upper_arm_L=[(Y, -40)], upper_arm_R=[(Y, 40)], lift=0.0)),
         (25, P(upper_arm_L=[(Y, -40)], upper_arm_R=[(Y, 40)], lift=0.0)),
     ])
+    # talk: explaining with both hands, a nod (1.5 s loop)
+    action("talk", [
+        (1, P(forearm_L=[(X, 50)], forearm_R=[(X, 35)], upper_arm_L=[(Y, -14), (X, 15)], upper_arm_R=[(Y, 10)],
+              head=[(X, 3), (Z, 4)])),
+        (10, P(forearm_L=[(X, 30)], forearm_R=[(X, 65)], upper_arm_L=[(Y, -8)], upper_arm_R=[(Y, 16), (X, 18)],
+               head=[(X, -3), (Z, -3)], spine=[(Z, -3)])),
+        (19, P(forearm_L=[(X, 55)], forearm_R=[(X, 40)], upper_arm_L=[(Y, -16), (X, 20)], upper_arm_R=[(Y, 10)],
+               head=[(X, 4), (Z, 3)], spine=[(Z, 3)])),
+        (28, P(forearm_L=[(X, 30)], forearm_R=[(X, 60)], upper_arm_L=[(Y, -8)], upper_arm_R=[(Y, 14), (X, 15)],
+               head=[(X, -2), (Z, -4)])),
+        (37, P(forearm_L=[(X, 50)], forearm_R=[(X, 35)], upper_arm_L=[(Y, -14), (X, 15)], upper_arm_R=[(Y, 10)],
+               head=[(X, 3), (Z, 4)])),
+    ])
+    # slump: bad news - head down, shoulders forward, a slow heavy breath (2 s loop)
+    down = dict(head=[(X, 24)], spine=[(X, 12)], upper_arm_L=[(Y, -3), (X, -8)], upper_arm_R=[(Y, 3), (X, -8)],
+                forearm_L=[(X, 6)], forearm_R=[(X, 6)])
+    action("slump", [
+        (1, P(**down, lift=-0.01)),
+        (25, P(**{**down, "head": [(X, 28)], "spine": [(X, 15)]}, lift=-0.025)),
+        (49, P(**down, lift=-0.01)),
+    ])
     # every action on its own NLA track, so the .blend and the glTF exporter both list them
     for name, a in acts.items():
         tr = arm.animation_data.nla_tracks.new()
@@ -536,7 +574,7 @@ def main():
             tr.mute = False
         bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, "glb", f"{c['id']}.glb"), use_selection=True,
                                   export_animations=True, export_animation_mode="NLA_TRACKS", export_apply=False,
-                                  export_yup=True)
+                                  export_yup=True, export_texcoords=False)  # no textures, so no UVs
         for tr in arm.animation_data.nla_tracks:
             tr.mute = True
         arm.animation_data.action = active

@@ -656,7 +656,7 @@ function Speak({ text, role, quiet }: { text: string; role: VoiceRole; quiet?: b
   return null;
 }
 /** The other person's voice: by who they are (the family member's sex, a deep voice for officials). */
-function theirVoice(e: FilmScript["circle"], a: { relation: string; male?: boolean }): VoiceRole {
+export function theirVoice(e: FilmScript["circle"], a: { relation: string; male?: boolean }): VoiceRole {
   if (e === "family") {
     if (a.relation === "brother" || (a.relation === "friend" && a.male)) {
       return "them-m";

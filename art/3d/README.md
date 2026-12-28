@@ -7,10 +7,13 @@ tones, hair, outfits and colours as the 2D cast (`game/profile.ts`, `app/compone
 
 | File | What it is |
 | --- | --- |
-| `glb/<id>.glb` | One character each, with its skeleton and four animations. Works in three.js, Babylon.js, Unity, Godot and most 3D tools. |
+| `glb/<id>.glb` | One character each, with its skeleton and six animations. Works in three.js, Babylon.js, Unity, Godot and most 3D tools. |
+| `glb/player.glb` | The mix-and-match player: every sign-up option as its own part (see below). |
 | `japa_cast.blend` | All nine characters, rigs and animations, to open and edit in Blender 4.2 or newer. |
+| `player.blend` | The mix-and-match player, to open and edit in Blender. |
 | `renders/` | The lineup, the faces and a 21-second animated demo (`japa-cast-3d-demo.mp4`). |
 | `scripts/japa_cast.py` | Builds every character, rigs and animates it, and writes the `.blend` and `.glb` files. |
+| `scripts/japa_player.py` | Builds the mix-and-match player and writes `player.blend` and `glb/player.glb`. |
 | `scripts/render.py` | Renders the lineup, the faces or one character's animation (Cycles, CPU). |
 | `scripts/assemble.py` | Joins rendered animation frames into the demo video (needs Pillow and ffmpeg). |
 
@@ -40,6 +43,8 @@ The characters face −Y in Blender, which becomes +Z in glTF, and stand about 1
 | `walk` | 1.0 s | one full stride |
 | `wave` | 1.5 s | right hand up, waving |
 | `cheer` | 1.0 s | both arms up and a hop |
+| `talk` | 1.5 s | explaining with both hands, nodding |
+| `slump` | 2.0 s | bad news: head down, a heavy breath |
 
 In three.js:
 
@@ -65,5 +70,20 @@ python scripts/render.py art/3d/japa_cast.blend lineup art/3d/renders/lineup.png
 Hair options: `low-cut`, `afro`, `braids`, `bun`, `bald`. Outfits: `tee-jeans`, `ankara-dress`, `suit`, `uniform`,
 `senator`, `cassock`. Headwear: `gele`, `fila`, `cap`. Body: `slim`, `average`, `plus`.
 
-These models are not used by the game yet: it still draws its 2D cast. Before shipping them on the site, cut the file
-size (about 1 MB each) with fewer segments in the builder, or with `gltf-transform optimize`.
+## The mix-and-match player
+
+`glb/player.glb` holds one rigged body with every sign-up option as a separate mesh, named after the option:
+`base`, `cheeks`, `hair-<low-cut|afro|braids|bun>`, `beard-<stubble|goatee|full>`, `glasses`,
+`headwear-<gele|fila|headwrap|beanie>` and `outfit-<tee-jeans|ankara-dress|buba-iro|agbada|senator|suit|hoodie>`.
+The game shows the parts the player chose and hides the rest. Materials named `skin`, `hair`, `outfit`, `pants`,
+`headwear`, `accent` and `stubble` are recoloured from the avatar (`app/components/film3d/actors.ts`).
+
+## In the game
+
+The 3D film (`app/components/film3d`) plays when the player sets **Animations: 3D**. It loads the slimmed copies in
+`public/3d`, made from these files with gltf-transform (no extra decoder needed in three.js):
+
+```bash
+npx @gltf-transform/cli dedup in.glb a.glb && npx @gltf-transform/cli weld a.glb b.glb
+npx @gltf-transform/cli simplify b.glb c.glb --ratio 0.5 --error 0.0008 && npx @gltf-transform/cli quantize c.glb out.glb
+```

@@ -437,3 +437,8 @@
   .actor .arm-l, .actor .arm-r, .actor .actor-head, .pupils, .env-flap, .env-letter, .env-body, .pp-cover, .type-line, .scroll,
   .flick-note, .ink-line, .pen, .swing, .extra-walk, .extra-ride { animation: none !important; }
 }
+
+/* The 3D film (app/components/film3d): the canvas fills the frame; the subtitles and thirds sit on top. */
+.film-3d { animation: none; }
+.film-3d-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.film-3d-loading { position: absolute; inset: 0; display: grid; place-items: center; color: #a1a1aa; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; }
