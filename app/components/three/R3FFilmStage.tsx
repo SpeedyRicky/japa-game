@@ -30,7 +30,6 @@ export function R3FFilmStage({kind,other="roommate",playerAvatar,beat,mood,onFal
     let alive=true;
     const next=buildSet(kind);
     actors.current=[];
-    setActive(null);
     Promise.all([loadModel("player"),loadModel(other)]).then(([p,o])=>{
       if(!alive)return;
       const player=makeActor(p,playerAvatar), character=makeActor(o);

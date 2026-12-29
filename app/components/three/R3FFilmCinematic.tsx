@@ -75,14 +75,14 @@ export default function R3FFilmCinematic({req,script,speaker,particles,onReact,o
  const finish=()=>{window.clearTimeout(timer.current);stopSpeech();callbacks.current.onDone();};
  return <div className="cine-backdrop film-backdrop" role="dialog" aria-modal="true" aria-label="Choice film in 3D">
   <div className="film-card first">
-   <div className={`film-frame film-3d tone-${req.spec.tone}`} style={{"--ms":`${current.ms}ms`} as React.CSSProperties}>
+   <div className={`film-frame film-3d tone-${req.spec.tone}`} style={{ ["--ms" as string]: `${current.ms}ms` }}>
     <JapaCanvas className="absolute inset-0 h-full w-full" cameraPosition={[0,3.7,11]} background="#18202a">
      <R3FFilmStage kind={mine} other={MODEL[script.circle]} playerAvatar={profile?.avatar??DEFAULT_AVATAR}
       beat={current.kind} mood={mood} onFallback={()=>callbacks.current.onFallback()}/>
     </JapaCanvas>
     {slug?<div className="film-slug" key={`s${beat}`}>{slug}</div>:null}
     {beat===4?<Fragment>{particles}{req.spec.label?<div className="lower-third"><b>{req.spec.label.replace(/_/g," ")}</b></div>}
-     <div className="stat-thirds">{req.spec.deltas.slice(0,4).map((d,i)=><span className={d.good?"up":"down"} style={{"--i":i} as React.CSSProperties} key={d.key}>
+     <div className="stat-thirds">{req.spec.deltas.slice(0,4).map((d,i)=><span className={d.good?"up":"down"} style={{ ["--i" as string]: i }} key={d.key}>
       {d.value>0?"+":"−"}{Math.abs(d.value).toLocaleString()} <small>{d.label}</small></span>)}</div></Fragment>:null}
     {sub?<p className={`film-sub ${sub.thought?"thought":""}`} key={`t${beat}`}>{sub.who?<b>{sub.who}</b>:null}{sub.text}</p>:null}
     <div className="film-bars"/>{beat===6?<div className="film-fadeout"/>:null}

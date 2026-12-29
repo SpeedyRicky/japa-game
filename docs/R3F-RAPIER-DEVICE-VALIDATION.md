@@ -22,7 +22,7 @@ The macOS CI job creates the native project on its runner and compiles the simul
 ## What CI proves
 CI checks dependency resolution, Rapier WASM initialization/collision in Node, tests, lint, Next production build, standalone/Capacitor web packaging, GLB inclusion, Android release bundle compilation and iOS Simulator compilation.
 
-CI cannot certify physical-device airplane-mode behaviour, WebView GPU compatibility, frame rate, thermal throttling, memory pressure or battery drain. Those require physical-device runs.
+CI cannot certify physical-device airplane-mode behaviour, WebView GPU compatibility, sustained frame rate, thermal throttling, native memory pressure or battery drain. The FPS/JS-heap HUD on `/3d-lab` is diagnostic only; iOS Safari may not expose heap metrics. Those require physical-device runs.
 
 ## Physical-device acceptance matrix
 Run on at least one lower/mid-range Android phone and one supported iPhone:
