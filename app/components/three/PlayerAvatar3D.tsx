@@ -56,7 +56,7 @@ function AvatarActor({ avatar, pose, moving, rotation = 0, onUnavailable }: {
       instance.play(clipFor(poseRef.current, movingRef.current), 0);
       actor.current = instance;
     }).catch(() => {
-      unavailableRef.current?.();
+      if (alive) unavailableRef.current?.();
     });
     return () => {
       alive = false;
@@ -102,6 +102,12 @@ export function PlayerAvatar3D({
         <circleGeometry args={[3.5, 48]} />
         <meshStandardMaterial color="#d8c4a7" roughness={0.92} />
       </mesh>
+      {pose === "sit" ? (
+        <group>
+          <mesh position={[0, 0.56, -0.12]} castShadow receiveShadow><boxGeometry args={[0.78, 0.075, 0.62]} /><meshStandardMaterial color="#80512f" roughness={0.82} /></mesh>
+          {[-0.29, 0.29].flatMap((x) => [-0.21, 0.21].map((z) => <mesh key={`${x}-${z}`} position={[x, 0.275, z - 0.12]} castShadow><boxGeometry args={[0.065, 0.55, 0.065]} /><meshStandardMaterial color="#694127" roughness={0.86} /></mesh>))}
+        </group>
+      ) : null}
       <AvatarActor avatar={avatar} pose={pose} moving={moving} rotation={rotation} onUnavailable={onUnavailable} />
     </JapaCanvas>
   );
