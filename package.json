@@ -14,7 +14,7 @@
     "android:sync": "npm run android:web && npx cap sync android",
     "android:bundle": "npm run android:sync && cd android && ./gradlew bundleRelease",
     "e2e": "playwright test",
-    "typecheck": "tsc --noEmit -p ."
+    "typecheck": "next typegen && tsc --noEmit -p ."
   },
   "dependencies": {
     "@capacitor/core": "^7.6.9",
