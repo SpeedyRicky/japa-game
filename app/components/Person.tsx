@@ -149,7 +149,7 @@ export function Person({
   if (who === "you" && render3D && !webglUnavailable) {
     return (
       <div
-        className={`person-wrap ${POSE_CLASS[pose]} ${classes}`}
+        className="person-wrap"
         style={{
           left: `${x}%`,
           animationDelay: delay,
