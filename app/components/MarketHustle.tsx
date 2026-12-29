@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { AlertTriangle, Check, Clock3, Coins, Eye, Hand, Heart, Sparkles, Trophy, X } from "lucide-react";
 import { grant, dayKey, type Award } from "@/game/meta";
 import { useMeta } from "./Meta";
+import { MarketHustle3D } from "./MarketHustle3D";
 import { MARKET_DAILY_REWARD_KEY, MARKET_ROUNDS, MARKET_STARTING_LIVES, marketBestScore, marketDailyReward, marketRoundPoints } from "@/game/market-hustle";
 
 type Mode = "quick" | "watch" | "mayhem";
@@ -249,9 +250,9 @@ function MarketHustle({ onClose }: { onClose: () => void }) {
                 </div>
               </div>
               <div className="mt-4 h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-orange-300 transition-[width] duration-75" style={{ width: `${Math.max(0, (remainingMs / current.timeMs) * 100)}%` }} /></div>
-              <div className="mt-5 rounded-2xl border border-orange-200/20 bg-gradient-to-br from-orange-950/60 to-white/[0.03] p-5 text-center sm:p-7">
-                <div className="text-5xl" aria-hidden>{mode === "mayhem" ? "🌪️" : mode === "watch" ? "👀" : "✋"}</div>
-                <p className="mt-3 text-lg font-black leading-snug text-white sm:text-xl">{current.prompt}</p>
+              <MarketHustle3D mode={mode} round={round} />
+              <div className="mt-3 rounded-2xl border border-orange-200/20 bg-gradient-to-br from-orange-950/60 to-white/[0.03] p-5 text-center sm:p-6">
+                <p className="text-lg font-black leading-snug text-white sm:text-xl">{current.prompt}</p>
                 <p className="mt-2 text-xs text-zinc-400">Choose quickly. The market waits for nobody.</p>
               </div>
               <div className="mt-4 grid gap-2 sm:grid-cols-3">
