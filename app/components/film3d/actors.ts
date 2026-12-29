@@ -40,8 +40,9 @@ function makeLocomotionClip(root: THREE.Object3D, name: "run" | "sit"): THREE.An
   const add = (boneName: string, degrees: number[]) => {
     const bone = root.getObjectByName(boneName);
     if (!bone) return;
-    const values = degrees.flatMap((x) => new THREE.Quaternion()
-      .setFromEuler(new THREE.Euler(THREE.MathUtils.degToRad(x), 0, 0, "XYZ")).toArray());
+    const rest = bone.quaternion.clone();
+    const values = degrees.flatMap((x) => rest.clone()
+      .multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(THREE.MathUtils.degToRad(x), 0, 0, "XYZ"))).toArray());
     tracks.push(new THREE.QuaternionKeyframeTrack(`${bone.name}.quaternion`, times, values));
   };
   if (name === "run") {
@@ -55,6 +56,9 @@ function makeLocomotionClip(root: THREE.Object3D, name: "run" | "sit"): THREE.An
     add("forearm.R", [22, 22, 22, 22, 22]);
     add("spine", [4, -4, 4, -4, 4]);
     add("head", [-2, 2, -2, 2, -2]);
+    const rootBone = root.getObjectByName("root");
+    if (rootBone) tracks.push(new THREE.VectorKeyframeTrack(`${rootBone.name}.position`, times,
+      [0, 0, 0, 0, 0.035, 0, 0, 0, 0, 0, 0.035, 0, 0, 0, 0]));
   } else {
     add("hips", [-8, -8, -8]);
     add("spine", [-10, -8, -10]);
