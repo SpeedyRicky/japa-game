@@ -11,6 +11,9 @@ export async function openAsPlayer(page: Page, extra: Record<string, string> = {
     for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v);
     sessionStorage.setItem("e2e-seeded", "1");
   }, { ...PLAYER, ...extra });
+  // Browser errors (blocked scripts, crashes) go to the test log, so a failure says why.
+  page.on("console", (m) => { if (m.type() === "error") console.log(`[browser] ${m.text()}`); });
+  page.on("pageerror", (e) => console.log(`[page error] ${e.message}`));
   await page.goto("/");
   await page.waitForLoadState("networkidle");
   // The first-play tips come up a moment after the page: close them when they do.

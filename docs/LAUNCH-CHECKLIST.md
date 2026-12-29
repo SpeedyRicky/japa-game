@@ -50,7 +50,7 @@ enters stays on their device. So several classic items don't apply; each says wh
 | 43 | Privacy policy | Done | `/privacy`. |
 | 44 | Terms of service | Done | `/terms`. |
 | 45 | Account deletion | Done | "Delete all my data" on `/privacy` (profile, saves, points, endings, settings, songs, offline copy). |
-| 46 | HTTPS | Done | Vercel, HSTS preload, `upgrade-insecure-requests`. |
+| 46 | HTTPS | Done | Vercel serves https only, with HSTS preload. |
 | 47 | CI/CD | Done | GitHub Actions CI (`.github/workflows/ci.yml`); Vercel deploys `main` and previews every PR. |
 | 48 | Staging | Done | Every PR gets its own Vercel preview URL. |
 | 49 | Rollback | Done | Vercel → Deployments → Instant Rollback; or revert the merge commit on `main`. |

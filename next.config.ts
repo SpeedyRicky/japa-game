@@ -22,7 +22,8 @@ const csp = [
   "base-uri 'self'",
   "form-action 'self'",
   "frame-ancestors 'none'",
-  "upgrade-insecure-requests",
+  // No upgrade-insecure-requests: HSTS already keeps the live site on https, and Safari applies the upgrade even to
+  // http://localhost, which stops the game loading in local and CI runs.
 ].map((d) => d.replace(/\s+/g, " ").trim()).join("; ");
 
 const securityHeaders = [
