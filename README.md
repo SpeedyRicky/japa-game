@@ -28,8 +28,10 @@ screens in `app/`. Change a file, run `npm run dev`, and the game updates.
   or your roommate, later that night, and the last word. Big moments get their own shots: the SIN letter, the
   ITA on screen, landing at Pearson, the agent's cash, the split-screen call. **Next shot** and **Skip film** on
   every film; the header switch still offers the quick version.
-- **Voices.** Characters speak their lines with the device's own text-to-speech (yours follows your gender,
-  officials deeper, Nigerian English where the device has it). Subtitles stay. Sound off silences them.
+- **Voices.** Every line is recorded ahead of time with Piper's neural voices (no account or key, nothing runs
+  on the phone): a deep male voice or a warm female voice for you by your gender, a deep British male voice for
+  officials and men you meet, a second female voice for women. Your relative's name and city are said as "my
+  sister" and "Canada" (the subtitles keep the real ones). Subtitles stay. Sound off silences them.
 - **Canada after landing.** Once you've landed: no generator, a basement room and Toronto streets in the films,
   Canadian night and passer-by lines (`game/place.ts`).
 - **Sign-up:** male or female, a beard option for men, and "No family in Canada".
@@ -50,10 +52,18 @@ screens in `app/`. Change a file, run `npm run dev`, and the game updates.
 ## 3D cast
 The cast is also built as rigged, animated 3D characters (Blender): nine characters plus a mix-and-match player
 model with every sign-up option, each with idle, walk, wave, cheer, talk and slump animations. See `art/3d/README.md`.
-Set **Animations: 3D** in the header and each choice plays as a 3D film (`app/components/film3d`): your own avatar
+3D is the default (**Animations** in the More list switches to the 2D film or the quick version). Each choice plays as a 3D film (`app/components/film3d`): your own avatar
 walks in, says the choice, the other person answers (a split-screen call when it's family far away), the result
-lands and you reply. three.js and the models load only when 3D is chosen; if a device can't run 3D, the 2D film
-plays instead.
+lands and you reply. three.js and your model download while you read the first scene, so the first film starts at
+once; if a device can't run 3D, the 2D film plays instead.
+
+## Recorded voices
+`public/voice/<voice>/<key>.mp3`, one file per line and voice (`game/voicelines.ts`: the voices, the key of a line,
+the generic words for personal details). To add lines after changing the script:
+1. `npx tsx scripts/voices/lines.ts > lines.json` lists every line a film can say, each filled-in version included.
+2. `python scripts/voices/render.py lines.json <models> <m1|m2|f1|f2> public/voice` records the missing ones
+   (`pip install piper-tts`, ffmpeg, models from huggingface.co/rhasspy/piper-voices).
+3. `node scripts/voices/index.mjs` updates `public/voice/index.json`.
 
 ## Sign in and your profile
 Before the game, a five-step flow (`app/components/Onboarding.tsx`):
@@ -357,7 +367,7 @@ app/components/Cinematic.tsx, app/cinematic.css   plays the film or the quick cu
 game/film.ts, game/moments.ts        the film's shots and lines, and the big moment each choice becomes
 app/components/film/                 Actor (SVG people), Sets (backdrops), Props and inserts, FilmPlayer (one shot)
 app/film.css                         the film's camera moves, gestures and transitions
-app/audio/voice.ts                   spoken lines (speechSynthesis), a voice per character
+app/audio/voice.ts                   plays the recorded lines (game/voicelines.ts, public/voice), a voice per character
 game/place.ts                        Lagos or Canada: drives the ambience and the film sets
 game/board.ts, app/launch/board.ts   the Clean Japa board (off by default)
 app/components/Onboarding.tsx        sign in, avatar builder, student/worker profile, state picker, summary
