@@ -11,7 +11,7 @@ import { JapaCanvas } from "./JapaCanvas";
 import { R3FFilmStage, type FilmBeat, type FilmMood } from "./R3FFilmStage";
 import type { CastModel } from "../film3d/actors";
 
-const BEATS=([[
+const BEATS=([
  {kind:"arrive",ms:4500},{kind:"say",ms:5000},{kind:"hear",ms:4500},{kind:"pov",ms:5000},
  {kind:"react",ms:4500},{kind:"reply",ms:4500},{kind:"close",ms:4200},
 ] satisfies {kind:FilmBeat;ms:number}[]).map((b)=>({...b,ms:Math.round((b.ms*PACE)/100)*100}));
