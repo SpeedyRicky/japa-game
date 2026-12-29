@@ -11,8 +11,10 @@ export type PlayerAvatarPose = "idle" | "walk" | "run" | "sit" | "talk" | "wave"
 
 function clipFor(pose: PlayerAvatarPose, moving: boolean): Clip {
   if (moving) return "walk";
-  if (pose === "run" || pose === "walk") return "walk";
-  if (pose === "talk" || pose === "sit") return pose === "talk" ? "talk" : "idle";
+  if (pose === "run") return "run";
+  if (pose === "walk") return "walk";
+  if (pose === "sit") return "sit";
+  if (pose === "talk") return "talk";
   if (pose === "wave" || pose === "cheer" || pose === "slump") return pose;
   return "idle";
 }
