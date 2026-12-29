@@ -19,7 +19,7 @@ export type Speed = "full" | "quick" | "3d";
 const DURATION: Record<Speed, number> = { full: FILM_MS, quick: 1300, "3d": FILM_MS };
 const SPEEDS: Speed[] = ["full", "quick", "3d"];
 const SPEED_LABEL: Record<Speed, string> = { full: "Full", quick: "Quick", "3d": "3D" };
-const Film3D = lazy(() => import("./film3d/Film3D"));
+const Film3D = lazy(() => import("./three/R3FFilmCinematic"));
 /** In the quick cutscene, the result lands this far in. */
 const REACT_AT = 0.42;
 const STORAGE_KEY = "japa.cinematic.speed";
