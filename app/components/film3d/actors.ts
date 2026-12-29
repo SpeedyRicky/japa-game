@@ -14,7 +14,8 @@ const cache = new Map<CastModel, Promise<GLTF>>();
 export function loadModel(name: CastModel): Promise<GLTF> {
   let p = cache.get(name);
   if (!p) {
-    p = new GLTFLoader().loadAsync(`/3d/${name}.glb`);
+    const embedded = (globalThis as typeof globalThis & { __JAPA_3D_ASSETS__?: Record<string, string> }).__JAPA_3D_ASSETS__;
+    p = new GLTFLoader().loadAsync(embedded?.[`${name}.glb`] ?? `/3d/${name}.glb`);
     p.catch(() => cache.delete(name)); // a failed download can be tried again next film
     cache.set(name, p);
   }
