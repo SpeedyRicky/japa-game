@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { ArrowLeft, Glasses, RotateCcw, Sparkles } from "lucide-react";
 import Link from "next/link";
 import {
@@ -13,6 +13,10 @@ const KEY = "japa.avatar.demo.v1";
 const SKIN_NAMES = ["Deep umber", "Dark cocoa", "Warm mahogany", "Chestnut", "Caramel", "Golden brown"];
 const HAIR_NAMES: Record<HairStyle, string> = { "low-cut": "Low cut", afro: "Afro", braids: "Braids", bun: "Bun", bald: "Bald" };
 const HEAD_NAMES: Record<Headwear, string> = { none: "None", gele: "Gele", fila: "Fila", headwrap: "Headwrap", beanie: "Beanie" };
+const subscribeHydration = () => () => {};
+const clientSnapshot = () => true;
+const serverSnapshot = () => false;
+
 const POSES: { id: PlayerAvatarPose; label: string }[] = [
   { id: "idle", label: "Idle" }, { id: "walk", label: "Walk" }, { id: "run", label: "Run" },
   { id: "sit", label: "Sit" }, { id: "talk", label: "Talk" }, { id: "wave", label: "Wave" },
@@ -30,14 +34,12 @@ function loadAvatar(): Avatar {
 }
 
 export default function AvatarDemoPage() {
-  const [avatar, setAvatar] = useState<Avatar>(DEFAULT_AVATAR);
-  const [hydrated, setHydrated] = useState(false);
+  const hydrated = useSyncExternalStore(subscribeHydration, clientSnapshot, serverSnapshot);
+  const [avatar, setAvatar] = useState<Avatar>(loadAvatar);
   const [pose, setPose] = useState<PlayerAvatarPose>("idle");
   const [turn, setTurn] = useState(0);
-  const [saved, setSaved] = useState(false);
   const [applied, setApplied] = useState(false);
-  useEffect(() => { setAvatar(loadAvatar()); setHydrated(true); }, []);
-  useEffect(() => { if (!hydrated) return; window.localStorage.setItem(KEY, JSON.stringify(avatar)); setSaved(true); }, [avatar, hydrated]);
+  useEffect(() => { if (hydrated) window.localStorage.setItem(KEY, JSON.stringify(avatar)); }, [avatar, hydrated]);
   const label = useMemo(() => [
     HAIR_NAMES[avatar.hair], OUTFITS.find((o) => o.id === avatar.outfit)?.label,
     HEAD_NAMES[avatar.headwear], avatar.glasses ? "Glasses" : null,
@@ -90,7 +92,7 @@ export default function AvatarDemoPage() {
               <div><h3 className="mb-2 text-sm font-semibold">Headwear & accessories</h3><div className="flex flex-wrap gap-2">{HEADWEAR.map((h)=><button key={h.id} onClick={()=>patch("headwear",h.id)} className={`rounded-xl border px-3 py-2 text-xs ${avatar.headwear===h.id?"border-emerald-300 bg-emerald-300/10 text-emerald-200":"border-white/10 bg-white/5 text-zinc-300"}`}>{h.label}</button>)}<button onClick={()=>patch("glasses",!avatar.glasses)} className={`inline-flex items-center gap-1 rounded-xl border px-3 py-2 text-xs ${avatar.glasses?"border-emerald-300 bg-emerald-300/10 text-emerald-200":"border-white/10 bg-white/5 text-zinc-300"}`}><Glasses size={14}/> Glasses</button></div></div>
             </div>
             <p className="mt-5 rounded-xl bg-black/25 p-3 text-xs leading-relaxed text-zinc-300">{label}</p>
-            <div className="mt-4 flex flex-wrap items-center gap-3"><button onClick={applyToJapa} className="rounded-xl bg-emerald-400 px-4 py-2.5 text-xs font-bold text-zinc-950 hover:bg-emerald-300">Apply look to my Japa profile</button><p className="text-xs text-emerald-300">{applied ? "Applied. Return to Japa and refresh to see this look." : saved ? "Studio look saved on this device." : "Saving your character…"}</p></div>
+            <div className="mt-4 flex flex-wrap items-center gap-3"><button onClick={applyToJapa} className="rounded-xl bg-emerald-400 px-4 py-2.5 text-xs font-bold text-zinc-950 hover:bg-emerald-300">Apply look to my Japa profile</button><p className="text-xs text-emerald-300">{applied ? "Applied. Return to Japa and refresh to see this look." : "Studio look is saved on this device."}</p></div>
           </div>
           <div className="rounded-2xl border border-sky-300/20 bg-sky-300/5 p-4 text-xs leading-relaxed text-sky-100/80"><strong className="text-sky-100">Prototype note:</strong> This studio uses Japa’s existing production player GLB and shared avatar-dressing system. Run and sit use lightweight procedural clips generated at runtime from the player’s existing 12-bone rig. They are local to the app and work offline. Offline use is supported when the app’s standalone asset bundle is installed.</div>
         </section>
