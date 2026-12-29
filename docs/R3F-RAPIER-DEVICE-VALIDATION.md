@@ -17,12 +17,12 @@ npm run ios:add       # one time: creates native ios/ project
 npm run ios:sync
 npm run ios:build
 ```
-The macOS CI job creates the native project on its runner and compiles the simulator target. A simulator build is not an App Store archive or signed iPhone install. Device distribution still requires Apple Developer signing, team/bundle configuration, privacy declarations, TestFlight and App Store review.
+The macOS CI job creates the native project on its runner, verifies the copied offline payload, compiles the simulator target, and commits the generated `ios/` project back to this feature branch for local Xcode work. A simulator build is not an App Store archive or signed iPhone install. Device distribution still requires Apple Developer signing, team/bundle configuration, privacy declarations, TestFlight and App Store review.
 
 ## What CI proves
 CI checks dependency resolution, Rapier WASM initialization/collision in Node, tests, lint, Next production build, standalone/Capacitor web packaging, GLB inclusion, Android release bundle compilation and iOS Simulator compilation.
 
-CI cannot certify physical-device airplane-mode behaviour, WebView GPU compatibility, sustained frame rate, thermal throttling, native memory pressure or battery drain. The FPS/JS-heap HUD on `/3d-lab` is diagnostic only; iOS Safari may not expose heap metrics. Those require physical-device runs.
+CI verifies that the Android and iOS Capacitor web payloads match the standalone HTML and contain all nine local GLB models. It cannot certify physical-device airplane-mode behaviour, WebView GPU compatibility, sustained frame rate, thermal throttling, native memory pressure or battery drain. The FPS/JS-heap HUD on `/3d-lab` is diagnostic only; iOS Safari may not expose heap metrics. Those require physical-device runs.
 
 ## Physical-device acceptance matrix
 Run on at least one lower/mid-range Android phone and one supported iPhone:
