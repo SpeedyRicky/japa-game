@@ -34,7 +34,7 @@
     "@playwright/test": "1.63.0",
     "@tailwindcss/cli": "^4.3.3",
     "@tailwindcss/turbopack": "^4",
-    "@types/node": "^22.20.8",
+    "@types/node": "^26.6.12",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "esbuild": "^0.28.2",
