@@ -5,7 +5,7 @@ import { ArrowLeft, Glasses, RotateCcw, Sparkles } from "lucide-react";
 import Link from "next/link";
 import {
   DEFAULT_AVATAR, HAIRSTYLES, HEADWEAR, OUTFITS, SKIN_TONES, OUTFIT_COLORS, HAIR_COLORS,
-  type Avatar, type HairStyle, type Headwear, type Outfit,
+  type Avatar, type HairStyle, type Headwear,
 } from "@/game/profile";
 import { PlayerAvatar3D, type PlayerAvatarPose } from "@/app/components/three/PlayerAvatar3D";
 
