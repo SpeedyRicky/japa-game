@@ -164,8 +164,7 @@ export function MarketHustle3D({ mode, round }: { mode: MarketMode; round: numbe
     sign.position.set(0, 3.6, -8.2);
     scene.add(sign);
 
-    let pointerDownX = 0;
-    const onDown = (event: PointerEvent) => { dragging = true; lastX = event.clientX; pointerDownX = event.clientX; canvas.setPointerCapture(event.pointerId); };
+    const onDown = (event: PointerEvent) => { dragging = true; lastX = event.clientX; canvas.setPointerCapture(event.pointerId); };
     const onMove = (event: PointerEvent) => {
       if (!dragging) return;
       yaw += (event.clientX - lastX) * 0.006;
