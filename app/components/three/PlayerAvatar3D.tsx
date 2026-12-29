@@ -17,8 +17,8 @@ function clipFor(pose: PlayerAvatarPose, moving: boolean): Clip {
   return "idle";
 }
 
-function AvatarActor({ avatar, pose, moving, rotation = 0 }: {
-  avatar: Avatar; pose: PlayerAvatarPose; moving: boolean; rotation?: number;
+function AvatarActor({ avatar, pose, moving, rotation = 0, onUnavailable }: {
+  avatar: Avatar; pose: PlayerAvatarPose; moving: boolean; rotation?: number; onUnavailable?: () => void;
 }) {
   const actor = useRef<Actor3D | null>(null);
   const poseRef = useRef(pose);
@@ -49,7 +49,7 @@ function AvatarActor({ avatar, pose, moving, rotation = 0 }: {
       instance.play(clipFor(poseRef.current, movingRef.current), 0);
       actor.current = instance;
     }).catch(() => {
-      // The parent keeps a readable fallback when WebGL or the local model is unavailable.
+      onUnavailable?.();
     });
     return () => {
       alive = false;
@@ -59,7 +59,7 @@ function AvatarActor({ avatar, pose, moving, rotation = 0 }: {
       }
       actor.current = null;
     };
-  }, [avatar, scene]);
+  }, [avatar, onUnavailable, scene]);
 
   useEffect(() => {
     actor.current?.play(clipFor(pose, moving));
@@ -95,7 +95,7 @@ export function PlayerAvatar3D({
         <circleGeometry args={[3.5, 48]} />
         <meshStandardMaterial color="#d8c4a7" roughness={0.92} />
       </mesh>
-      <AvatarActor avatar={avatar} pose={pose} moving={moving} rotation={rotation} />
+      <AvatarActor avatar={avatar} pose={pose} moving={moving} rotation={rotation} onUnavailable={onUnavailable} />
     </JapaCanvas>
   );
 }
