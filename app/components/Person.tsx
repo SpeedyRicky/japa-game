@@ -3,7 +3,7 @@
 import { familyFor, DEFAULT_AVATAR, type Avatar } from "@/game/profile";
 import { PlayerAvatar3D, type PlayerAvatarPose } from "./three/PlayerAvatar3D";
 import type { Relative } from "@/game/family";
-import { createContext, useContext } from "react";
+import { createContext, useContext, useState } from "react";
 import type { Face } from "@/game/face";
 import { usePlayer } from "./Player";
 
@@ -127,6 +127,7 @@ export function Person({
   /** Disable the WebGL character in tiny decorative contexts such as the header portrait. */
   render3D?: boolean;
 }) {
+  const [webglUnavailable, setWebglUnavailable] = useState(false);
   const { profile } = usePlayer();
   const youFace = useContext(YouFace);
   const expr: Face = face ?? POSE_FACE[pose] ?? (who === "you" ? youFace : NPC_FACE[who] ?? "neutral");
@@ -145,7 +146,7 @@ export function Person({
   const classes = av ? `body-${av.body} hair-${av.hair} outfit-${av.outfit}` : "";
   const headwear = av?.headwear && av.headwear !== "none" ? av.headwear : null;
 
-  if (who === "you" && render3D) {
+  if (who === "you" && render3D && !webglUnavailable) {
     return (
       <div
         className={`person-wrap ${POSE_CLASS[pose]} ${classes}`}
@@ -162,6 +163,7 @@ export function Person({
           avatar={av ?? DEFAULT_AVATAR}
           pose={THREE_POSE[pose]}
           className="relative h-[132px] w-[104px] overflow-hidden"
+          onUnavailable={() => setWebglUnavailable(true)}
         />
       </div>
     );
