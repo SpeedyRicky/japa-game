@@ -263,7 +263,7 @@ function GameScreen({ state, dispatch, onEdit, onSignOut }: {
             {profile ? (
               <div className="flex items-center gap-1.5">
                 <span className="relative h-9 w-9 overflow-hidden rounded-full border border-amber-300/40 bg-gradient-to-b from-sky-300 to-amber-200" aria-hidden>
-                  <span className="relative block h-[78px] w-9"><Person who="you" x={50} /></span>
+                  <span className="relative block h-[78px] w-9"><Person who="you" x={50} render3D={false} /></span>
                 </span>
                 <span className="max-w-[8rem] truncate text-sm font-semibold text-white">{profile.username}</span>
                 <button type="button" onClick={onEdit} aria-label="Edit profile" title="Edit profile"
