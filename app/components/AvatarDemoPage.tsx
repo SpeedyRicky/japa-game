@@ -92,7 +92,7 @@ export default function AvatarDemoPage() {
             <p className="mt-5 rounded-xl bg-black/25 p-3 text-xs leading-relaxed text-zinc-300">{label}</p>
             <div className="mt-4 flex flex-wrap items-center gap-3"><button onClick={applyToJapa} className="rounded-xl bg-emerald-400 px-4 py-2.5 text-xs font-bold text-zinc-950 hover:bg-emerald-300">Apply look to my Japa profile</button><p className="text-xs text-emerald-300">{applied ? "Applied. Return to Japa and refresh to see this look." : saved ? "Studio look saved on this device." : "Saving your character…"}</p></div>
           </div>
-          <div className="rounded-2xl border border-sky-300/20 bg-sky-300/5 p-4 text-xs leading-relaxed text-sky-100/80"><strong className="text-sky-100">Prototype note:</strong> This studio uses Japa’s existing production player GLB and shared avatar-dressing system. Run currently reuses the authored walk clip, and sit uses idle until dedicated run and seated clips are authored. Offline use is supported when the app’s standalone asset bundle is installed.</div>
+          <div className="rounded-2xl border border-sky-300/20 bg-sky-300/5 p-4 text-xs leading-relaxed text-sky-100/80"><strong className="text-sky-100">Prototype note:</strong> This studio uses Japa’s existing production player GLB and shared avatar-dressing system. Run and sit use lightweight procedural clips generated at runtime from the player’s existing 12-bone rig. They are local to the app and work offline. Offline use is supported when the app’s standalone asset bundle is installed.</div>
         </section>
       </div>
     </main>
