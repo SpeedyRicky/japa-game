@@ -195,6 +195,7 @@ function GameScreen({ state, dispatch, onEdit, onSignOut }: {
     <>
       <JourneyButton run={run} runs={state.runs} />
       <MarketHustleButton />
+      <a href="/avatar-demo" className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-emerald-300/30 bg-emerald-300/10 px-3 py-1.5 text-xs font-semibold text-emerald-200 transition hover:bg-emerald-300/20">3D Avatar Studio</a>
       <InstallButton />
       <LanguageToggle />
       <HelpButton onClick={() => setHelpOpen(true)} label={!wide} />
