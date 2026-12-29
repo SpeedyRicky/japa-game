@@ -7,7 +7,7 @@ import type { Avatar } from "@/game/profile";
 
 /** The fixed cast, by who they are to you. The family member is the player model, dressed as your relative. */
 export type CastModel = "player" | "roommate" | "officer" | "kovacs" | "agent" | "pastor" | "stranger";
-export type Clip = "idle" | "walk" | "wave" | "cheer" | "talk" | "slump";
+export type Clip = "idle" | "walk" | "run" | "sit" | "wave" | "cheer" | "talk" | "slump";
 
 const cache = new Map<CastModel, Promise<GLTF>>();
 /** Loads a model once per page; every film copies it. */
@@ -29,6 +29,48 @@ export interface Actor3D {
   dispose: () => void;
 }
 
+/**
+ * The authored GLB contains six hand-keyed clips. Run and sit are generated from
+ * the same named 12-bone rig at runtime, so they remain available offline and
+ * do not require a second copy of the model.
+ */
+function makeLocomotionClip(root: THREE.Object3D, name: "run" | "sit"): THREE.AnimationClip {
+  const tracks: THREE.KeyframeTrack[] = [];
+  const times = name === "run" ? [0, 0.25, 0.5, 0.75, 1] : [0, 0.5, 1];
+  const add = (boneName: string, degrees: number[]) => {
+    const bone = root.getObjectByName(boneName);
+    if (!bone) return;
+    const values = degrees.flatMap((x) => new THREE.Quaternion()
+      .setFromEuler(new THREE.Euler(THREE.MathUtils.degToRad(x), 0, 0, "XYZ")).toArray());
+    tracks.push(new THREE.QuaternionKeyframeTrack(`${bone.name}.quaternion`, times, values));
+  };
+  if (name === "run") {
+    add("thigh.L", [48, -48, 48, -48, 48]);
+    add("thigh.R", [-48, 48, -48, 48, -48]);
+    add("shin.L", [-8, -42, -8, -8, -8]);
+    add("shin.R", [-8, -8, -8, -42, -8]);
+    add("upper_arm.L", [-38, 38, -38, 38, -38]);
+    add("upper_arm.R", [38, -38, 38, -38, 38]);
+    add("forearm.L", [22, 22, 22, 22, 22]);
+    add("forearm.R", [22, 22, 22, 22, 22]);
+    add("spine", [4, -4, 4, -4, 4]);
+    add("head", [-2, 2, -2, 2, -2]);
+  } else {
+    add("hips", [-8, -8, -8]);
+    add("spine", [-10, -8, -10]);
+    add("thigh.L", [78, 78, 78]);
+    add("thigh.R", [78, 78, 78]);
+    add("shin.L", [-82, -82, -82]);
+    add("shin.R", [-82, -82, -82]);
+    add("upper_arm.L", [-24, -24, -24]);
+    add("upper_arm.R", [-24, -24, -24]);
+    add("forearm.L", [58, 58, 58]);
+    add("forearm.R", [58, 58, 58]);
+    add("head", [0, -2, 0]);
+  }
+  return new THREE.AnimationClip(name, 1, tracks);
+}
+
 /** A copy of a loaded model that can play its clips (crossfaded) on its own. */
 export function makeActor(gltf: GLTF, avatar?: Avatar): Actor3D {
   const root = cloneSkinned(gltf.scene);
@@ -44,7 +86,13 @@ export function makeActor(gltf: GLTF, avatar?: Avatar): Actor3D {
   });
   if (avatar) dress(root, avatar);
   const mixer = new THREE.AnimationMixer(root);
-  const actions = new Map(gltf.animations.map((a) => [a.name, mixer.clipAction(a)]));
+  const actions = new Map<string, THREE.AnimationAction>(gltf.animations.map((a) => [a.name, mixer.clipAction(a)]));
+  for (const name of ["run", "sit"] as const) {
+    if (!actions.has(name)) {
+      const clip = makeLocomotionClip(root, name);
+      if (clip.tracks.length) actions.set(name, mixer.clipAction(clip));
+    }
+  }
   let current: THREE.AnimationAction | undefined;
   const play = (clip: Clip, fade = 0.3) => {
     const next = actions.get(clip);
