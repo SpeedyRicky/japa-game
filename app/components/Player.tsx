@@ -1,9 +1,11 @@
 "use client";
 
-import { createContext, useContext, useMemo } from "react";
+import { createContext, useContext, useEffect, useMemo } from "react";
 import type { GameState } from "@/game/types";
 import { fillText, profileVars, type PlayerProfile } from "@/game/profile";
 import { placeFor, transportFor, type LocalTransport } from "@/game/nigeria";
+import { speechAliases } from "@/game/voicelines";
+import { setSpeechAliases } from "../audio/voice";
 import { useLang } from "./Language";
 
 interface PlayerCtx {
@@ -23,6 +25,8 @@ export const usePlayer = () => useContext(PlayerContext);
 
 export function PlayerProvider({ profile, children }: { profile: PlayerProfile | null; children: React.ReactNode }) {
   const { tr } = useLang();
+  // The voices say your relative's name and city generically (they were recorded ahead of time).
+  useEffect(() => setSpeechAliases(speechAliases(profileVars(profile))), [profile]);
   const value = useMemo<PlayerCtx>(() => {
     const vars = profileVars(profile);
     return {

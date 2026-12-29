@@ -22,7 +22,8 @@ const SPEED_LABEL: Record<Speed, string> = { full: "Full", quick: "Quick", "3d":
 const Film3D = lazy(() => import("./film3d/Film3D"));
 /** In the quick cutscene, the result lands this far in. */
 const REACT_AT = 0.42;
-const STORAGE_KEY = "japa.cinematic.speed";
+// v2: 3D became the default, so everyone starts in 3D once; a later pick is kept.
+const STORAGE_KEY = "japa.cinematic.speed.v2";
 
 export interface CinematicRequest {
   spec: CinematicSpec;
@@ -271,7 +272,7 @@ export function CinematicProvider({ children }: { children: React.ReactNode }) {
   const [current, setCurrent] = useState<Playing | null>(null);
   const [beat, setBeat] = useState<"say" | "react">("say");
   const [shot, setShot] = useState(0);
-  const [speed, setSpeedState] = useState<Speed>("full");
+  const [speed, setSpeedState] = useState<Speed>("3d");
   const done = useRef<(() => void) | undefined>(undefined);
   const timers = useRef<number[]>([]);
   const seq = useRef(0);
@@ -290,6 +291,18 @@ export function CinematicProvider({ children }: { children: React.ReactNode }) {
     }, 0);
     return () => window.clearTimeout(t);
   }, []);
+
+  // 3D films: fetch the 3D engine and your model while the page is idle, so the first film starts at once.
+  useEffect(() => {
+    if (speed !== "3d") return;
+    const warm = () => {
+      void import("./film3d/Film3D").catch(() => {});
+      void import("./film3d/actors").then((m) => m.loadModel("player")).catch(() => {});
+    };
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+    const id = w.requestIdleCallback ? w.requestIdleCallback(warm, { timeout: 3000 }) : window.setTimeout(warm, 1500);
+    return () => { if (!w.requestIdleCallback) window.clearTimeout(id); };
+  }, [speed]);
 
   const clearTimers = () => { timers.current.forEach((t) => window.clearTimeout(t)); timers.current = []; };
   useEffect(() => clearTimers, []);

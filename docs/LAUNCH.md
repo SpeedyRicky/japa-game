@@ -78,7 +78,7 @@ Investors fund traction. Have these numbers ready, straight from the dashboard:
 
 Build iOS/Android when installs or players ask for it (for example, more than 500 home-screen installs, or
 repeated "is there an app?" replies). The same code wraps with Capacitor. Before submitting:
-- [ ] A privacy policy page and a support email (both stores require them).
+- [x] A privacy policy page (/privacy) and terms (/terms). [ ] A support email on /privacy (both stores require one).
 - [ ] App Store/Play review notes explaining the immigration and asylum content is educational fiction with a
       disclaimer, not advice. Expect questions.
 - [ ] Apple Developer Program (USD 99/year) and Google Play Console (USD 25 once).

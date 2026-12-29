@@ -5,6 +5,7 @@ import { Music, Plus, SkipForward, Trash2, Volume2, VolumeX } from "lucide-react
 import { STYLES, STYLE_IDS, type Mood, type Sfx, type Style } from "@/game/music";
 import type { Place } from "@/game/place";
 import type { AudioEngine } from "../audio/engine";
+import { setVoiceOutput } from "../audio/voice";
 import { addTracks, listTracks, player as myPlayer, removeTrack, type MyTrack } from "../audio/mymusic";
 
 export type SoundMode = "all" | "sfx" | "off";
@@ -109,6 +110,7 @@ export function SoundProvider({ children }: { children: React.ReactNode }) {
       try {
         const e = new mod.AudioEngine(ctx ?? undefined);
         engine.current = e;
+        setVoiceOutput(e.voiceOutput());
         apply(e, modeRef.current);
         e.setWhere(where.current);
         e.setMood(mood.current);
@@ -260,10 +262,6 @@ export function SoundToggle() {
           <Slider label="Ambience (Lagos / Canada)" value={volumes.ambience} disabled={mode !== "all"} onChange={(ambience) => setVolumes({ ...volumes, ambience })} />
           <Slider label="Effects" value={volumes.sfx} disabled={mode === "off"} onChange={(sfx) => setVolumes({ ...volumes, sfx })}
             onRelease={() => play("good")} />
-          <p className="mt-4 text-[10px] leading-4 text-zinc-500">
-            Character voices sound most natural with a downloaded voice. On iPhone: Settings › Accessibility › Spoken Content ›
-            Voices › English, then download one marked Enhanced or Premium. The game picks it up by itself.
-          </p>
         </div>
       ) : null}
     </div>

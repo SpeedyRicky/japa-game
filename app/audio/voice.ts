@@ -1,15 +1,14 @@
-// Spoken lines for the films: the device's own text-to-speech (works offline with the phone's voices), one voice
-// per character, while the subtitles stay on screen. The most natural voices the device has are chosen
-// (game/voices.ts): never the robotic novelty voices, Nigerian English when there is a natural one.
-import { voiceFor } from "@/game/voices";
+// Spoken lines for the films: recordings made ahead of time with neural voices (game/voicelines.ts,
+// scripts/voices), a deep male or warm female voice by who is talking, while the subtitles stay on screen.
+// They play through the game's own audio (so the volume and mute apply, and phones allow them after the first tap).
+// A line with a name filled in at play time has no recording and stays on screen only.
+import { lineKey, ROLE_VOICE, spokenForm, type VoiceRole } from "@/game/voicelines";
 
-export type VoiceRole = "you-m" | "you-f" | "them-m" | "them-f" | "official" | "narrator";
+export type { VoiceRole };
 
 const KEY = "japa.voices.v1";
 let enabled: boolean | null = null;
 let muted = false;
-
-const synth = (): SpeechSynthesis | null => (typeof window !== "undefined" && "speechSynthesis" in window ? window.speechSynthesis : null);
 
 export function voicesOn(): boolean {
   if (enabled === null) {
@@ -30,56 +29,90 @@ export function setVoicesMuted(m: boolean) {
   if (m) stopSpeech();
 }
 
-/**
- * Who sounds like whom. `nth` picks the next-best voice so two people in a scene sound different; pitch and speed
- * stay close to natural, because bending them is what makes phone voices sound robotic.
- */
-const TUNING: Record<VoiceRole, { female: boolean; nth: number; pitch: number; rate: number }> = {
-  "you-m": { female: false, nth: 0, pitch: 1, rate: 1 },
-  "you-f": { female: true, nth: 0, pitch: 1, rate: 1 },
-  "them-m": { female: false, nth: 1, pitch: 1, rate: 1 },
-  "them-f": { female: true, nth: 1, pitch: 1, rate: 1 },
-  official: { female: false, nth: 2, pitch: 0.96, rate: 0.96 },
-  narrator: { female: true, nth: 2, pitch: 1, rate: 0.97 },
-};
-
-// The device's voices load after the page on some browsers (Chrome): keep the list fresh.
-let voices: SpeechSynthesisVoice[] = [];
-function loadVoices() {
-  voices = synth()?.getVoices() ?? [];
-  return voices;
-}
-if (typeof window !== "undefined" && "speechSynthesis" in window) {
-  loadVoices();
-  window.speechSynthesis.addEventListener?.("voiceschanged", loadVoices);
+// The player's personal details and what the voice says instead (game/voicelines.ts speechAliases).
+let aliases: [string, string][] = [];
+export function setSpeechAliases(a: [string, string][]) {
+  aliases = a;
 }
 
-/** Words only: no quote marks, emoji or the ellipsis character. */
-const clean = (text: string) => text.replace(/[“”"‘’]/g, "").replace(/…/g, "...").replace(/\p{Extended_Pictographic}/gu, "").trim();
+// Where the voices play: the game's audio, once sound has started (Sound.tsx).
+let out: { ctx: AudioContext; node: AudioNode } | null = null;
+export function setVoiceOutput(o: { ctx: AudioContext; node: AudioNode }) {
+  out = o;
+}
 
+// Which lines were recorded, per voice (public/voice/index.json, from scripts/voices/index.mjs).
+let index: Promise<Record<string, Set<string>>> | null = null;
+function recorded() {
+  index ??= fetch("/voice/index.json")
+    .then((r) => (r.ok ? r.json() : {}))
+    .then((j: Record<string, string[]>) => Object.fromEntries(Object.entries(j).map(([v, keys]) => [v, new Set(keys)])))
+    .catch(() => { index = null; return {}; });
+  return index;
+}
+
+// Recent lines, decoded, so a replay starts at once.
+const buffers = new Map<string, Promise<AudioBuffer | null>>();
+function load(url: string, ctx: AudioContext) {
+  let p = buffers.get(url);
+  if (!p) {
+    p = fetch(url)
+      .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
+      .then((b) => ctx.decodeAudioData(b))
+      .catch(() => { buffers.delete(url); return null; });
+    buffers.set(url, p);
+    if (buffers.size > 40) buffers.delete(buffers.keys().next().value as string);
+  }
+  return p;
+}
+
+let token = 0;
+let playing: { stop: () => void } | null = null;
 let pending = false;
 
-/** Speaks one line, replacing whatever was being said. Quiet for thoughts. */
+/** Says one line, replacing whatever was being said. Quiet for thoughts. */
 export function speak(text: string, role: VoiceRole, quiet = false) {
-  const s = synth();
-  if (!s || !voicesOn() || muted || !text.trim()) return;
-  s.cancel();
-  const u = new SpeechSynthesisUtterance(clean(text));
-  const tune = TUNING[role];
-  const voice = voiceFor(voices.length ? voices : loadVoices(), tune.female, tune.nth);
-  if (voice) { u.voice = voice; u.lang = voice.lang; }
-  u.pitch = tune.pitch;
-  u.rate = tune.rate;
-  u.volume = quiet ? 0.55 : 1;
+  stopSpeech();
+  if (typeof window === "undefined" || !voicesOn() || muted || !text.trim()) return;
+  const mine = ++token;
+  const voice = ROLE_VOICE[role];
+  const key = lineKey(spokenForm(text, aliases));
+  const done = () => { if (mine === token) { pending = false; playing = null; } };
   pending = true;
-  u.onend = u.onerror = () => { pending = false; };
-  s.speak(u);
+  void recorded().then(async (have) => {
+    if (mine !== token) return;
+    if (!have[voice]?.has(key)) return done();
+    const url = `/voice/${voice}/${key}.mp3`;
+    if (out) {
+      const { ctx, node } = out;
+      const buf = await load(url, ctx);
+      if (mine !== token) return;
+      if (!buf) return done();
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const g = ctx.createGain();
+      g.gain.value = quiet ? 0.6 : 1;
+      src.connect(g).connect(node);
+      src.onended = done;
+      src.start();
+      playing = { stop: () => { try { src.stop(); } catch { /* ended */ } src.disconnect(); } };
+    } else {
+      // Sound not started yet: a plain audio element.
+      const el = new Audio(url);
+      el.volume = quiet ? 0.6 : 1;
+      el.onended = el.onerror = done;
+      playing = { stop: () => el.pause() };
+      el.play().catch(done);
+    }
+  });
 }
 
 export function stopSpeech() {
+  token++;
   pending = false;
-  synth()?.cancel();
+  playing?.stop();
+  playing = null;
 }
 
 /** Still talking (so the film can wait for the end of the line before it cuts). */
-export const isSpeaking = () => pending || !!synth()?.speaking;
+export const isSpeaking = () => pending;

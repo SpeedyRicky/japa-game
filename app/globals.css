@@ -340,5 +340,5 @@ body {
 @media (prefers-reduced-motion: reduce) { .stat-pop, .bar-flash-good, .bar-flash-bad { animation: none; } }
 
 /* The More list on phones (app/components/HeaderMenu.tsx): each header chip becomes a full-width row. */
-.more-list > button, .more-list > div, .more-list > div > button { width: 100%; }
-.more-list > button, .more-list > div > button { justify-content: flex-start; padding: 0.75rem 1rem; font-size: 0.875rem; border-radius: 0.875rem; }
+.more-list > button, .more-list > a, .more-list > div, .more-list > div > button { width: 100%; }
+.more-list > button, .more-list > a, .more-list > div > button { justify-content: flex-start; padding: 0.75rem 1rem; font-size: 0.875rem; border-radius: 0.875rem; }

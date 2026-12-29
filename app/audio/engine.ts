@@ -193,6 +193,8 @@ export class AudioEngine {
     this.ownGain.connect(this.master);
     try { this.ctx.createMediaElementSource(el).connect(this.ownGain); } catch { /* already routed */ }
   }
+  /** Where the film voices play: straight into the mix, so mute and the device volume apply. */
+  voiceOutput() { return { ctx: this.ctx, node: this.master as AudioNode }; }
   /** Own songs on: the soundtrack fades out and the songs play at the music volume. */
   setOwnActive(on: boolean) { this.ownActive = on; this.applyMusic(); }
 

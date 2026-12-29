@@ -97,7 +97,7 @@ export function LagosStage({ scene }: { scene: SceneKind }) {
           <Buildings />
           <Shop label="PURE WATER" x={12} />
           <Shop label={t("{marketSign}")} x={62} />
-          <div className="genny">GEN</div>
+          <div className="genny" aria-hidden>GEN</div>
           <Road />
           <Person who="roommate" pose="sit" x={22} caption="Roommate" />
           <Person who="you" pose="phone" x={48} caption="Tolu" />
@@ -288,7 +288,7 @@ export function LagosStage({ scene }: { scene: SceneKind }) {
         <>
           <Sky dusk />
           <Buildings />
-          <div className="genny">GEN</div>
+          <div className="genny" aria-hidden>GEN</div>
           <Road />
           <Person who="you" pose="phone" x={44} caption="Tolu" />
           <Person who="roommate" pose="idle" x={68} />
