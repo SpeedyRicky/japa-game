@@ -5,7 +5,7 @@ import { PACE, type FilmScript } from "@/game/film";
 import { DEFAULT_AVATAR, familyFor } from "@/game/profile";
 import { isSpeaking, speak, stopSpeech, type VoiceRole } from "../../audio/voice";
 import type { CinematicRequest } from "../Cinematic";
-import { theirVoice, yourSet } from "../film/FilmPlayer";
+import { theirSet, theirVoice, yourSet } from "../film/FilmPlayer";
 import { usePlayer } from "../Player";
 import { JapaCanvas } from "./JapaCanvas";
 import { R3FFilmStage, type FilmBeat, type FilmMood } from "./R3FFilmStage";
@@ -34,6 +34,7 @@ export default function R3FFilmCinematic({req,script,speaker,particles,onReact,o
  const callbacks=useRef({onReact,onDone,onFallback});
  useEffect(()=>{callbacks.current={onReact,onDone,onFallback};});
  const mine=useMemo(()=>yourSet(req.stage,!!req.canada),[req.stage,req.canada]);
+ const theirs=useMemo(()=>theirSet(script.circle,req.stage,!!req.canada),[script.circle,req.stage,req.canada]);
  const together=mine===theirs,call=!together&&script.circle==="family",mood=moodOf(script);
  const name=profile?.username??t("You");
  const yourVoice:VoiceRole=profile?.avatar?.gender==="female"?"you-f":"you-m";
