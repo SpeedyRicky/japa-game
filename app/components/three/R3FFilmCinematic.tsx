@@ -76,7 +76,7 @@ export default function R3FFilmCinematic({req,script,speaker,particles,onReact,o
  return <div className="cine-backdrop film-backdrop" role="dialog" aria-modal="true" aria-label="Choice film in 3D">
   <div className="film-card first">
    <div className={`film-frame film-3d tone-${req.spec.tone}`} >
-    <JapaCanvas className="absolute inset-0 h-full w-full" cameraPosition={[0,3.7,11]} background="#18202a">
+    <JapaCanvas className="absolute inset-0 h-full w-full" cameraPosition={[0,3.7,11]} background="#18202a" onUnavailable={() => callbacks.current.onFallback()}>
      <R3FFilmStage kind={mine} other={MODEL[script.circle]} playerAvatar={profile?.avatar??DEFAULT_AVATAR}
       beat={current.kind} mood={mood} onFallback={()=>callbacks.current.onFallback()}/>
     </JapaCanvas>
