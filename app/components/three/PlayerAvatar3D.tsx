@@ -24,10 +24,13 @@ function AvatarActor({ avatar, pose, moving, rotation = 0, onUnavailable }: {
   const poseRef = useRef(pose);
   const movingRef = useRef(moving);
   const unavailableRef = useRef(onUnavailable);
-  poseRef.current = pose;
-  movingRef.current = moving;
-  unavailableRef.current = onUnavailable;
   const { scene, camera } = useThree();
+
+  useEffect(() => {
+    poseRef.current = pose;
+    movingRef.current = moving;
+    unavailableRef.current = onUnavailable;
+  }, [pose, moving, onUnavailable]);
 
   useEffect(() => {
     camera.position.set(0, 1.05, 4.25);
