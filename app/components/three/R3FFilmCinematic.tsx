@@ -14,7 +14,7 @@ import type { CastModel } from "../film3d/actors";
 const BEATS:{kind:FilmBeat;ms:number}[]=[
  {kind:"arrive",ms:4500},{kind:"say",ms:5000},{kind:"hear",ms:4500},{kind:"pov",ms:5000},
  {kind:"react",ms:4500},{kind:"reply",ms:4500},{kind:"close",ms:4200},
-].map(b=>({...b,ms:Math.round((b.ms*PACE)/100)*100}));
+].map((b):{kind:FilmBeat;ms:number}=>({...b,ms:Math.round((b.ms*PACE)/100)*100}));
 const MODEL:Record<FilmScript["circle"],CastModel>={
  family:"player",friend:"roommate",official:"officer",boss:"kovacs",hustler:"agent",faith:"pastor",stranger:"stranger"
 };
