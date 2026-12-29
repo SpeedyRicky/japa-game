@@ -1,6 +1,6 @@
 import type { CapacitorConfig } from "@capacitor/cli";
 
-// Android (and later iOS) wrapper around the same web game. Build: `npm run android:build` (see docs/ANDROID.md).
+// Android and iOS wrappers use the same fully bundled offline web game.
 const config: CapacitorConfig = {
   appId: "ng.japagame.app",
   appName: "Japa: The Great Escape",

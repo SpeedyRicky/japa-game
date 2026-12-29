@@ -1,36 +1,98 @@
 name: Japa CI
-
 on:
   pull_request:
     branches: [main]
   push:
-    branches: [main]
-
+    branches: [main, feature/japa-r3f-rapier-foundation]
 permissions:
-  contents: read
-
+  contents: write
 concurrency:
   group: japa-ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
-
 jobs:
   verify:
-    name: Tests, lint and production build
+    name: Install, test, build and verify offline packages
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     steps:
-      - name: Check out source
-        uses: actions/checkout@v4
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - name: Install locked dependencies
-        run: npm ci
-      - name: Run unit tests
+      - uses: actions/checkout@v4
+        with: { ref: "${{ github.head_ref || github.ref_name }}" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - name: Generate and commit the real npm lockfile
+        run: |
+          npm install --package-lock-only --ignore-scripts
+          if ! git diff --quiet -- package-lock.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add package-lock.json
+            git commit -m "build: update npm lockfile for iOS and Rapier runtime test"
+            git push
+          fi
+      - run: npm ci
+      - name: Unit tests including Rapier WASM collision
         run: npm test
-      - name: Run ESLint
-        run: npm run lint
-      - name: Build production app
-        run: npm run build
+      - run: npm run lint
+      - run: npm run build
+      - run: npm run android:web
+      - run: node scripts/verify-offline-assets.mjs
+
+  android-package:
+    name: Build Android release bundle (unsigned)
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ github.head_ref || github.ref_name }}" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools platforms;android-35 build-tools;35.0.0"
+      - run: npm ci
+      - run: npm run android:bundle
+      - run: npm run android:debug
+      - run: node scripts/verify-capacitor-assets.mjs android
+      - uses: actions/upload-artifact@v4
+        with:
+          name: japa-android-aab
+          path: |
+            android/app/build/outputs/bundle/release/*.aab
+            android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+  ios-simulator:
+    name: Build iOS Simulator app (unsigned)
+    needs: [verify, android-package]
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ github.head_ref || github.ref_name }}" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run android:web
+      - name: Generate native iOS project if this is the first build
+        run: if [ ! -d ios/App ]; then npx cap add ios; fi
+      - run: npx cap sync ios
+      - run: node scripts/verify-capacitor-assets.mjs ios
+      - name: Compile iOS Simulator target
+        run: xcodebuild -workspace ios/App/App.xcworkspace -scheme App -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build/ios CODE_SIGNING_ALLOWED=NO build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: japa-ios-simulator-app
+          path: build/ios/Build/Products/Debug-iphonesimulator/App.app
+          if-no-files-found: error
+      - name: Commit generated native iOS project for future local builds
+        run: |
+          git add ios
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "build: add native Capacitor iOS project"
+            git push
+          fi

@@ -3,7 +3,7 @@
 //   node scripts/build-standalone.mjs [out.html]
 import { build } from "esbuild";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
 const out = process.argv[2] ?? "out/japa-standalone.html";
@@ -45,8 +45,13 @@ const code = js.outputFiles[0].text.replace(/<\/script/g, "<\\/script");
 // The fonts are embedded (Geist, Geist Mono, Source Serif 4; SIL Open Font Licence, see scripts/assets/font-licences),
 // so the file, the offline zip and the Android app look right with no network.
 const fonts = readFileSync("scripts/assets/fonts-inline.html", "utf8").trim();
+// Character GLBs are embedded as data URLs so standalone and Capacitor builds never request /3d over a network.
+const modelFiles = readdirSync("public/3d").filter((file) => file.endsWith(".glb")).sort();
+const modelManifest = Object.fromEntries(modelFiles.map((file) => [file, `data:model/gltf-binary;base64,${readFileSync(join("public/3d", file)).toString("base64")}`]));
+const embeddedModels = `<script>globalThis.__JAPA_3D_ASSETS__=${JSON.stringify(modelManifest)};<\\/script>`;
 const html = `<title>Japa: The Great Escape</title>
 ${fonts}
+${embeddedModels}
 <style>:root{color-scheme:dark;--font-geist-sans:"Geist",ui-sans-serif,system-ui,sans-serif;--font-geist-mono:"Geist Mono",ui-monospace,monospace;--font-source-serif:"Source Serif 4"}html,body{background:#07060c;color:#f8f5ff}</style>
 <style>${css}</style>
 <div id="root"></div>
