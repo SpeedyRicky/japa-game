@@ -20,7 +20,7 @@ The model's existing authored clips are the source of truth. The shared actor sy
 - Verify player visibility and framing across representative story stages and cinematic scenes.
 - Test airplane mode on installed Android and iOS builds.
 - Measure frame time, GPU memory and battery on a lower-end and a current-generation phone.
-- Author dedicated run and seated clips if the current player GLB does not contain them.
+- Review and refine the procedural run and seated clips against the actual model; replace them with hand-authored Blender takes if visual quality requires it.
 
 ## Demo
 
