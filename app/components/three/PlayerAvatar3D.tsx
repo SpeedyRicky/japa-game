@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
+import { Box3 } from "three";
 import type { Avatar } from "@/game/profile";
 import { JapaCanvas } from "./JapaCanvas";
 import { loadModel, makeActor, type Actor3D, type Clip } from "../film3d/actors";
@@ -35,7 +36,6 @@ function AvatarActor({ avatar, pose, moving, rotation = 0 }: {
       if (!alive) return;
       instance = makeActor(gltf, avatar);
       // Normalize the authored model to a consistent 1.7 m character height.
-      const { Box3, Vector3 } = requireThree();
       const bounds = new Box3().setFromObject(instance.root);
       const height = Math.max(0.01, bounds.max.y - bounds.min.y);
       const factor = 1.7 / height;
