@@ -23,8 +23,10 @@ function AvatarActor({ avatar, pose, moving, rotation = 0, onUnavailable }: {
   const actor = useRef<Actor3D | null>(null);
   const poseRef = useRef(pose);
   const movingRef = useRef(moving);
+  const unavailableRef = useRef(onUnavailable);
   poseRef.current = pose;
   movingRef.current = moving;
+  unavailableRef.current = onUnavailable;
   const { scene, camera } = useThree();
 
   useEffect(() => {
@@ -49,7 +51,7 @@ function AvatarActor({ avatar, pose, moving, rotation = 0, onUnavailable }: {
       instance.play(clipFor(poseRef.current, movingRef.current), 0);
       actor.current = instance;
     }).catch(() => {
-      onUnavailable?.();
+      unavailableRef.current?.();
     });
     return () => {
       alive = false;
@@ -59,7 +61,7 @@ function AvatarActor({ avatar, pose, moving, rotation = 0, onUnavailable }: {
       }
       actor.current = null;
     };
-  }, [avatar, onUnavailable, scene]);
+  }, [avatar, scene]);
 
   useEffect(() => {
     actor.current?.play(clipFor(pose, moving));
