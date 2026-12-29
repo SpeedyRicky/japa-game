@@ -21,6 +21,10 @@ function AvatarActor({ avatar, pose, moving, rotation = 0 }: {
   avatar: Avatar; pose: PlayerAvatarPose; moving: boolean; rotation?: number;
 }) {
   const actor = useRef<Actor3D | null>(null);
+  const poseRef = useRef(pose);
+  const movingRef = useRef(moving);
+  poseRef.current = pose;
+  movingRef.current = moving;
   const { scene, camera } = useThree();
 
   useEffect(() => {
@@ -42,7 +46,7 @@ function AvatarActor({ avatar, pose, moving, rotation = 0 }: {
       instance.root.scale.multiplyScalar(factor);
       instance.root.position.y = -bounds.min.y * factor;
       scene.add(instance.root);
-      instance.play(clipFor(pose, moving), 0);
+      instance.play(clipFor(poseRef.current, movingRef.current), 0);
       actor.current = instance;
     }).catch(() => {
       // The parent keeps a readable fallback when WebGL or the local model is unavailable.
@@ -55,7 +59,7 @@ function AvatarActor({ avatar, pose, moving, rotation = 0 }: {
       }
       actor.current = null;
     };
-  }, [avatar, camera, moving, pose, scene]);
+  }, [avatar, scene]);
 
   useEffect(() => {
     actor.current?.play(clipFor(pose, moving));
@@ -76,7 +80,7 @@ function requireThree() {
 }
 
 export function PlayerAvatar3D({
-  avatar, pose = "idle", moving = false, rotation = 0, className,
+  avatar, pose = "idle", moving = false, rotation = 0, className, onUnavailable,
 }: {
   avatar: Avatar; pose?: PlayerAvatarPose; moving?: boolean; rotation?: number; className?: string;
 }) {
@@ -86,6 +90,7 @@ export function PlayerAvatar3D({
       cameraPosition={[0, 1.05, 4.25]}
       fov={35}
       background="#c8d8dc"
+      onUnavailable={onUnavailable}
     >
       <ambientLight intensity={1.35} />
       <hemisphereLight args={["#e8f3ff", "#604b3d", 0.8]} />
