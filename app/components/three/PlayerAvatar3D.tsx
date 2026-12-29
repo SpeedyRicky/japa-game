@@ -75,14 +75,10 @@ function AvatarActor({ avatar, pose, moving, rotation = 0 }: {
 }
 
 // Keep Three.js constructors in the component module without creating a second renderer.
-function requireThree() {
-  return require("three") as typeof import("three");
-}
-
 export function PlayerAvatar3D({
   avatar, pose = "idle", moving = false, rotation = 0, className, onUnavailable,
 }: {
-  avatar: Avatar; pose?: PlayerAvatarPose; moving?: boolean; rotation?: number; className?: string;
+  avatar: Avatar; pose?: PlayerAvatarPose; moving?: boolean; rotation?: number; className?: string; onUnavailable?: () => void;
 }) {
   return (
     <JapaCanvas
