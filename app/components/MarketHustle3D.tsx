@@ -84,7 +84,7 @@ export function MarketHustle3D({ mode, round }: { mode: MarketMode; round: numbe
     try {
       renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: "high-performance" });
     } catch {
-      setFailed(true);
+      window.setTimeout(() => setFailed(true), 0);
       return;
     }
 
