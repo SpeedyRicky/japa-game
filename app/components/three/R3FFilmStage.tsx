@@ -19,14 +19,14 @@ export interface R3FFilmStageProps {
  * It deliberately reuses buildSet/loadModel/makeActor; story and choice state remain outside the renderer.
  */
 export function R3FFilmStage({ kind, other = "roommate", playerAvatar }: R3FFilmStageProps) {
-  const [stage, setStage] = useState<Set3D | null>(null);
+  const [active, setActive] = useState<{ kind: SetKind; stage: Set3D } | null>(null);
+  const stage = active?.kind === kind ? active.stage : null;
   const actors = useRef<Actor3D[]>([]);
   const clock = useRef(0);
 
   useEffect(() => {
     let alive = true;
     const next = buildSet(kind);
-    setStage(next);
     actors.current = [];
     Promise.all([loadModel("player"), loadModel(other)]).then(([playerModel, otherModel]) => {
       if (!alive) return;
@@ -40,15 +40,16 @@ export function R3FFilmStage({ kind, other = "roommate", playerAvatar }: R3FFilm
       player.play("idle", 0);
       character.play("idle", 0);
       actors.current = [player, character];
+      setActive({ kind, stage: next });
     }).catch(() => {
-      // The existing 2D film remains the product fallback if a model cannot load.
+      // Keep the environment visible; the existing 2D film remains the product fallback for missing characters.
+      if (alive) setActive({ kind, stage: next });
     });
     return () => {
       alive = false;
       actors.current.forEach((actor) => { actor.dispose(); next.scene.remove(actor.root); });
       actors.current = [];
       disposeSet(next);
-      setStage(null);
     };
   }, [kind, other, playerAvatar]);
 
