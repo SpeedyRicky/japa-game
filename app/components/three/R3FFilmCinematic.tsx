@@ -5,7 +5,7 @@ import { PACE, type FilmScript } from "@/game/film";
 import { DEFAULT_AVATAR, familyFor } from "@/game/profile";
 import { isSpeaking, speak, stopSpeech, type VoiceRole } from "../../audio/voice";
 import type { CinematicRequest } from "../Cinematic";
-import { theirSet, theirVoice, yourSet } from "../film/FilmPlayer";
+import { theirVoice, yourSet } from "../film/FilmPlayer";
 import { usePlayer } from "../Player";
 import { JapaCanvas } from "./JapaCanvas";
 import { R3FFilmStage, type FilmBeat, type FilmMood } from "./R3FFilmStage";
@@ -34,7 +34,6 @@ export default function R3FFilmCinematic({req,script,speaker,particles,onReact,o
  const callbacks=useRef({onReact,onDone,onFallback});
  useEffect(()=>{callbacks.current={onReact,onDone,onFallback};});
  const mine=useMemo(()=>yourSet(req.stage,!!req.canada),[req.stage,req.canada]);
- const theirs=useMemo(()=>theirSet(script.circle,req.stage,!!req.canada),[script.circle,req.stage,req.canada]);
  const together=mine===theirs,call=!together&&script.circle==="family",mood=moodOf(script);
  const name=profile?.username??t("You");
  const yourVoice:VoiceRole=profile?.avatar?.gender==="female"?"you-f":"you-m";
@@ -81,7 +80,7 @@ export default function R3FFilmCinematic({req,script,speaker,particles,onReact,o
       beat={current.kind} mood={mood} onFallback={()=>callbacks.current.onFallback()}/>
     </JapaCanvas>
     {slug?<div className="film-slug" key={`s${beat}`}>{slug}</div>:null}
-    {beat===4?<Fragment>{particles}{req.spec.label?<div className="lower-third"><b>{req.spec.label.replace(/_/g," ")}</b></div>}
+    {beat===4?<Fragment>{particles}{req.spec.label ? <div className="lower-third"><b>{req.spec.label.replace(/_/g," ")}</b></div> : null}
      <div className="stat-thirds">{req.spec.deltas.slice(0,4).map((d)=><span className={d.good?"up":"down"} key={d.key}>
       {d.value>0?"+":"−"}{Math.abs(d.value).toLocaleString()} <small>{d.label}</small></span>)}</div></Fragment>:null}
     {sub?<p className={`film-sub ${sub.thought?"thought":""}`} key={`t${beat}`}>{sub.who?<b>{sub.who}</b>:null}{sub.text}</p>:null}

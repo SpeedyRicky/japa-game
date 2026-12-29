@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import RAPIER from "@dimforge/rapier3d-compat";
 describe("Rapier WASM runtime",()=>{
- beforeAll(async()=>{await RAPIER.init();});
+ beforeAll(async()=>{await RAPIER.init({});});
  it("initializes WASM and detects a falling box colliding with the floor",()=>{
   const world=new RAPIER.World({x:0,y:-9.81,z:0});
   const floorBody=world.createRigidBody(RAPIER.RigidBodyDesc.fixed());
