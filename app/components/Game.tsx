@@ -32,6 +32,7 @@ import { LockedModal, PLAYABLE_COUNT, PathwaysProvider, openCount } from "./Path
 import { JourneyButton } from "./maps/Journey";
 import { MoreMenu, useWide } from "./HeaderMenu";
 import { MarketHustleButton } from "./MarketHustle";
+import { RapierDiagnosticsShortcut } from "./three/RapierDiagnosticsShortcut";
 
 const PROFILE_KEY = "japa.profile.v1";
 const SAVE_KEY = "japa.save.v1";
@@ -296,6 +297,7 @@ function GameScreen({ state, dispatch, onEdit, onSignOut }: {
       <LevelBanner />
       <AwardToast />
       <Tutorial forceOpen={helpOpen} onClose={() => setHelpOpen(false)} />
+      <RapierDiagnosticsShortcut />
       <footer className="relative z-10 mx-auto max-w-6xl border-t border-white/10 px-4 py-6 text-[11px] leading-relaxed text-zinc-500 sm:px-6">
         A simulation for entertainment. It is not legal or immigration advice. Numbers are illustrative; rules, fees and
         cutoffs change often, so check IRCC (canada.ca) before you act. We count plays anonymously (routes and endings,

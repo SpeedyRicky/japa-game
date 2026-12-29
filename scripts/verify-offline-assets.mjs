@@ -13,6 +13,8 @@ for (const name of models) {
   if (!android.includes(key)) throw new Error(`Android package is missing embedded model: ${name}.glb`);
   if (!worker.includes(`"/3d/${name}.glb"`)) throw new Error(`PWA offline precache is missing model: ${name}.glb`);
 }
+if (!standalone.includes("Rapier collision test")) throw new Error("Standalone package is missing the hidden Rapier device diagnostic; Rapier would not be bundled offline.");
+if (!android.includes("Rapier collision test")) throw new Error("Android package is missing the hidden Rapier device diagnostic; Rapier would not be bundled offline.");
 if (!standalone.includes("globalThis.__JAPA_3D_ASSETS__")) throw new Error("Standalone model manifest was not injected.");
 if (!android.includes("globalThis.__JAPA_3D_ASSETS__")) throw new Error("Android model manifest was not injected.");
 if (!worker.includes('url.pathname.startsWith("/3d/")')) throw new Error("Service worker does not cache 3D assets.");

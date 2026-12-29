@@ -1,23 +1,51 @@
 {
-  "name":"japa-game","version":"0.5.0","private":true,
-  "scripts":{
-    "dev":"next dev","build":"next build","start":"next start","lint":"eslint","test":"vitest run",
-    "standalone":"node scripts/build-standalone.mjs","simulate":"vitest run --config vitest.sim.config.ts",
-    "android:web":"npm run standalone && node scripts/android-web.mjs",
-    "android:sync":"npm run android:web && npx cap sync android",
-    "android:bundle":"npm run android:sync && cd android && ./gradlew bundleRelease",
-    "ios:add":"npx cap add ios","ios:sync":"npm run android:web && npx cap sync ios",
-    "ios:build":"npm run ios:sync && xcodebuild -workspace ios/App/App.xcworkspace -scheme App -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build/ios CODE_SIGNING_ALLOWED=NO build"
+  "name": "japa-game",
+  "version": "0.5.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "test": "vitest run",
+    "standalone": "node scripts/build-standalone.mjs",
+    "simulate": "vitest run --config vitest.sim.config.ts",
+    "android:web": "npm run standalone && node scripts/android-web.mjs",
+    "android:sync": "npm run android:web && npx cap sync android",
+    "android:bundle": "npm run android:sync && cd android && ./gradlew bundleRelease",
+    "ios:add": "npx cap add ios",
+    "ios:sync": "npm run android:web && npx cap sync ios",
+    "ios:build": "npm run ios:sync && xcodebuild -workspace ios/App/App.xcworkspace -scheme App -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build/ios CODE_SIGNING_ALLOWED=NO build",
+    "android:debug": "npm run android:sync && cd android && ./gradlew assembleDebug"
   },
-  "dependencies":{
-    "@capacitor/core":"^7.6.9","@react-three/fiber":"9.8.1","@react-three/rapier":"2.2.0",
-    "@types/three":"0.170.0","lucide-react":"^1.54.0","next":"16.4.6","react":"19.3.0","react-dom":"19.3.0","three":"0.170.0"
+  "dependencies": {
+    "@capacitor/core": "^7.6.9",
+    "@react-three/fiber": "9.8.1",
+    "@react-three/rapier": "2.2.0",
+    "@types/three": "0.170.0",
+    "lucide-react": "^1.54.0",
+    "next": "16.4.6",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "three": "0.170.0"
   },
-  "devDependencies":{
-    "@capacitor/android":"^7.6.9","@capacitor/cli":"^7.6.9","@capacitor/ios":"^7.6.9",
-    "@dimforge/rapier3d-compat":"0.19.2","@tailwindcss/cli":"^4.3.3","@tailwindcss/turbopack":"^4",
-    "@types/node":"^20","@types/react":"^19","@types/react-dom":"^19","esbuild":"^0.25.10","eslint":"^9",
-    "eslint-config-next":"16.4.6","tailwindcss":"^4","topojson-client":"^3.1.0","typescript":"^5",
-    "vitest":"^3.2.4","world-atlas":"^2.0.2"
+  "devDependencies": {
+    "@capacitor/android": "^7.6.9",
+    "@capacitor/cli": "^7.6.9",
+    "@capacitor/ios": "^7.6.9",
+    "@dimforge/rapier3d-compat": "0.19.2",
+    "@tailwindcss/cli": "^4.3.3",
+    "@tailwindcss/turbopack": "^4",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "esbuild": "^0.25.10",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.6",
+    "tailwindcss": "^4",
+    "topojson-client": "^3.1.0",
+    "typescript": "^5",
+    "vitest": "^3.2.4",
+    "world-atlas": "^2.0.2"
   }
 }
