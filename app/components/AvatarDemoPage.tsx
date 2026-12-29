@@ -30,12 +30,14 @@ function loadAvatar(): Avatar {
 }
 
 export default function AvatarDemoPage() {
-  const [avatar, setAvatar] = useState<Avatar>(loadAvatar);
+  const [avatar, setAvatar] = useState<Avatar>(DEFAULT_AVATAR);
+  const [hydrated, setHydrated] = useState(false);
   const [pose, setPose] = useState<PlayerAvatarPose>("idle");
   const [turn, setTurn] = useState(0);
   const [saved, setSaved] = useState(false);
   const [applied, setApplied] = useState(false);
-  useEffect(() => { window.localStorage.setItem(KEY, JSON.stringify(avatar)); setSaved(true); }, [avatar]);
+  useEffect(() => { setAvatar(loadAvatar()); setHydrated(true); }, []);
+  useEffect(() => { if (!hydrated) return; window.localStorage.setItem(KEY, JSON.stringify(avatar)); setSaved(true); }, [avatar, hydrated]);
   const label = useMemo(() => [
     HAIR_NAMES[avatar.hair], OUTFITS.find((o) => o.id === avatar.outfit)?.label,
     HEAD_NAMES[avatar.headwear], avatar.glasses ? "Glasses" : null,
