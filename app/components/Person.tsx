@@ -1,8 +1,9 @@
 "use client";
 
-import { familyFor, type Avatar } from "@/game/profile";
+import { familyFor, DEFAULT_AVATAR, type Avatar } from "@/game/profile";
+import { PlayerAvatar3D, type PlayerAvatarPose } from "./three/PlayerAvatar3D";
 import type { Relative } from "@/game/family";
-import { createContext, useContext } from "react";
+import { createContext, useContext, useState } from "react";
 import type { Face } from "@/game/face";
 import { usePlayer } from "./Player";
 
@@ -35,6 +36,11 @@ export type PersonWho =
   | "member"
   | "counsel";
 export type Accessory = "scarf" | "tie" | "cap" | "headwrap" | "glasses";
+
+const THREE_POSE: Record<PersonPose, PlayerAvatarPose> = {
+  idle: "idle", walk: "walk", phone: "talk", sit: "sit", wave: "wave", queue: "idle",
+  talk: "talk", cheer: "cheer", slump: "slump",
+};
 
 const LOOK: Record<PersonWho, { skin: string; shirt: string; pants: string; hair: string; extra?: Accessory[]; tint?: string }> = {
   you: { skin: "#8d4a24", shirt: "#16a34a", pants: "#1e293b", hair: "#1a120c" },
@@ -102,6 +108,7 @@ export function Person({
   wear = [],
   avatar,
   face,
+  render3D = who === "you",
 }: {
   who: PersonWho;
   pose?: PersonPose;
@@ -117,7 +124,10 @@ export function Person({
   avatar?: Avatar;
   /** Expression; otherwise taken from the pose, then (for "you") from the run's stats. */
   face?: Face;
+  /** Disable the WebGL character in tiny decorative contexts such as the header portrait. */
+  render3D?: boolean;
 }) {
+  const [webglUnavailable, setWebglUnavailable] = useState(false);
   const { profile } = usePlayer();
   const youFace = useContext(YouFace);
   const expr: Face = face ?? POSE_FACE[pose] ?? (who === "you" ? youFace : NPC_FACE[who] ?? "neutral");
@@ -135,6 +145,29 @@ export function Person({
   const label = who === "you" && caption && profile ? profile.username : caption;
   const classes = av ? `body-${av.body} hair-${av.hair} outfit-${av.outfit}` : "";
   const headwear = av?.headwear && av.headwear !== "none" ? av.headwear : null;
+
+  if (who === "you" && render3D && !webglUnavailable) {
+    return (
+      <div
+        className="person-wrap"
+        style={{
+          left: `${x}%`,
+          animationDelay: delay,
+          transform: `translateX(-50%) scale(${flip ? -scale : scale}, ${scale})`,
+        }}
+      >
+        {label ? (
+          <span className="person-name" style={flip ? { transform: "translateX(-50%) scaleX(-1)" } : undefined}>{label}</span>
+        ) : null}
+        <PlayerAvatar3D
+          avatar={av ?? DEFAULT_AVATAR}
+          pose={THREE_POSE[pose]}
+          className="relative h-[132px] w-[104px] overflow-hidden"
+          onUnavailable={() => setWebglUnavailable(true)}
+        />
+      </div>
+    );
+  }
 
   return (
     <div

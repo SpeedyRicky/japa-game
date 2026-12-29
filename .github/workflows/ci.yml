@@ -1,9 +1,9 @@
 name: Japa CI
 on:
   pull_request:
-    branches: [main]
-  push:
     branches: [main, feature/japa-r3f-rapier-foundation]
+  push:
+    branches: [main, feature/japa-r3f-rapier-foundation, feature/japa-3d-player-avatar]
 permissions:
   contents: write
 concurrency:
