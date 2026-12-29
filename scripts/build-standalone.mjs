@@ -51,6 +51,7 @@ const modelManifest = Object.fromEntries(modelFiles.map((file) => [file, `data:m
 const embeddedModels = `<script>globalThis.__JAPA_3D_ASSETS__=${JSON.stringify(modelManifest)};<\\/script>`;
 const html = `<title>Japa: The Great Escape</title>
 ${fonts}
+${embeddedModels}
 <style>:root{color-scheme:dark;--font-geist-sans:"Geist",ui-sans-serif,system-ui,sans-serif;--font-geist-mono:"Geist Mono",ui-monospace,monospace;--font-source-serif:"Source Serif 4"}html,body{background:#07060c;color:#f8f5ff}</style>
 <style>${css}</style>
 <div id="root"></div>
