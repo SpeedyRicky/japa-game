@@ -57,6 +57,12 @@ walks in, says the choice, the other person answers (a split-screen call when it
 lands and you reply. three.js and your model download while you read the first scene, so the first film starts at
 once; if a device can't run 3D, the 2D film plays instead.
 
+## Security, privacy and checks
+See `docs/LAUNCH-CHECKLIST.md` for the 50-point launch checklist. In short: no accounts or server data, security
+headers and a content policy (`next.config.ts`), `/privacy` with **Delete all my data**, `/terms`, error pages, and
+CI on every push (lint, types, unit tests, dependency scan, build, end-to-end tests in Chromium, WebKit and Firefox).
+`npm run e2e` runs the end-to-end tests locally (build first).
+
 ## Recorded voices
 `public/voice/<voice>/<key>.mp3`, one file per line and voice (`game/voicelines.ts`: the voices, the key of a line,
 the generic words for personal details). To add lines after changing the script:

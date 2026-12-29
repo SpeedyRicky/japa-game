@@ -131,7 +131,12 @@
   font-weight: 900;
   padding: 8px 10px;
   border-radius: 4px;
-  animation: twinkle 0.4s steps(2, end) infinite;
+  /* The generator light flickers as a glow, so the GEN lettering stays readable. */
+  animation: genny-flicker 0.4s steps(2, end) infinite;
+}
+@keyframes genny-flicker {
+  0% { box-shadow: 0 0 14px 2px rgb(163 230 53 / 0.75); }
+  100% { box-shadow: 0 0 2px 0 rgb(163 230 53 / 0.2); }
 }
 .desk {
   position: absolute;

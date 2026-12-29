@@ -174,7 +174,7 @@ export function LevelStrip({ run, dispatch }: { run: GameState; dispatch: React.
           const reached = !!p.snapshots[i] || i <= current;
           return (
             <span key={l.id} className={`flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold ${
-              here ? "border-amber-300 bg-amber-300/15 text-amber-100" : reached ? "border-white/15 bg-white/5 text-zinc-300" : "border-white/5 text-zinc-600"}`}>
+              here ? "border-amber-300 bg-amber-300/15 text-amber-100" : reached ? "border-white/15 bg-white/5 text-zinc-300" : "border-white/5 text-zinc-400"}`}>
               {reached ? null : <Lock className="h-3 w-3" />}
               L{i + 1} {t(l.title)}
               {p.best[i] ? <Stars n={p.best[i]} size="h-3 w-3" /> : null}

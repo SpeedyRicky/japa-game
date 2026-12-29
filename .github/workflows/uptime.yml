@@ -1,0 +1,21 @@
+# Uptime: every 15 minutes, checks the live game, a voice line and a 3D model answer. A failed run emails the
+# repository owner (GitHub's default for failed scheduled workflows).
+name: Uptime
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+permissions: {}
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SITE: https://japa-game.vercel.app
+    steps:
+      - name: The game loads
+        run: curl -fsS --retry 3 --retry-delay 10 --max-time 20 "$SITE/" | grep -q "Japa"
+      - name: Voice lines and 3D models are served
+        run: |
+          curl -fsS --retry 3 --max-time 20 -o /dev/null "$SITE/voice/index.json"
+          curl -fsS --retry 3 --max-time 30 -o /dev/null "$SITE/3d/player.glb"

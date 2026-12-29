@@ -12,11 +12,15 @@
     "simulate": "vitest run --config vitest.sim.config.ts",
     "android:web": "npm run standalone && node scripts/android-web.mjs",
     "android:sync": "npm run android:web && npx cap sync android",
-    "android:bundle": "npm run android:sync && cd android && ./gradlew bundleRelease"
+    "android:bundle": "npm run android:sync && cd android && ./gradlew bundleRelease",
+    "e2e": "playwright test",
+    "typecheck": "tsc --noEmit -p ."
   },
   "dependencies": {
     "@capacitor/core": "^7.6.9",
     "@types/three": "0.170.0",
+    "@vercel/analytics": "^2.0.1",
+    "@vercel/speed-insights": "^2.1.1",
     "lucide-react": "^1.54.0",
     "next": "16.4.6",
     "react": "19.3.0",
@@ -24,20 +28,28 @@
     "three": "0.170.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@capacitor/android": "^7.6.9",
     "@capacitor/cli": "^7.6.9",
+    "@playwright/test": "1.63.0",
     "@tailwindcss/cli": "^4.3.3",
     "@tailwindcss/turbopack": "^4",
-    "@types/node": "^20",
+    "@types/node": "^22.20.8",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "esbuild": "^0.25.10",
+    "esbuild": "^0.28.2",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "tailwindcss": "^4",
     "topojson-client": "^3.1.0",
     "typescript": "^5",
-    "vitest": "^3.2.4",
+    "vitest": "^5.1.2",
     "world-atlas": "^2.0.2"
+  },
+  "overrides": {
+    "@capacitor/cli": {
+      "tar": "^8.0.2",
+      "rimraf": "^6.1.6"
+    }
   }
 }

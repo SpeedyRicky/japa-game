@@ -1,6 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { SITE, SITE_URL } from "./launch/site";
+import { ErrorWatch } from "./launch/ErrorWatch";
+import Link from "next/link";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Geist, Geist_Mono, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
 import "./lagos-2d.css";
@@ -51,6 +55,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col bg-zinc-950 text-zinc-100">
         {children}
+        <footer className="mt-auto flex flex-wrap justify-center gap-x-3 gap-y-1 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-6 text-[11px] text-zinc-400">
+          <Link href="/privacy" className="underline-offset-2 hover:text-zinc-300 hover:underline">Privacy &amp; your data</Link>
+          <Link href="/terms" className="underline-offset-2 hover:text-zinc-300 hover:underline">Terms</Link>
+        </footer>
+        <ErrorWatch />
+        {/* Vercel's cookieless page views and speed measurements; on Vercel only, and they collect only once switched on in its dashboard. */}
+        {process.env.VERCEL ? <><Analytics /><SpeedInsights /></> : null}
         {PLAUSIBLE ? (
           <>
             <Script id="plausible-queue" strategy="afterInteractive">

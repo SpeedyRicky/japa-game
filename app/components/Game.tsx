@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useReducer, useRef, useState } from "react";
-import { Lock, LogOut, Map as MapIcon, Pencil, Plane, RotateCcw } from "lucide-react";
+import { Lock, LogOut, Map as MapIcon, Pencil, Plane, RotateCcw, ShieldCheck } from "lucide-react";
 import { DB } from "@/game/engine";
 import { activeRun, initialState, reducer } from "@/game/machine";
 import type { RouteId } from "@/game/types";
@@ -206,6 +206,11 @@ function GameScreen({ state, dispatch, onEdit, onSignOut }: {
       >
         <RotateCcw className="h-3.5 w-3.5" /> Reset run
       </button>
+      {wide ? null : (
+        <a href="/privacy" className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-zinc-200 hover:border-amber-300/60 hover:text-white">
+          <ShieldCheck className="h-3.5 w-3.5" /> Privacy &amp; your data
+        </a>
+      )}
     </>
   );
 
@@ -221,7 +226,7 @@ function GameScreen({ state, dispatch, onEdit, onSignOut }: {
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500 text-sm font-bold text-zinc-950">J</div>
             <div className="leading-tight">
               <div className="text-sm font-semibold">Japa: The Great Escape</div>
-              <div className="text-[11px] text-zinc-500">Nigeria → Canada simulator</div>
+              <div className="text-[11px] text-zinc-400">Nigeria → Canada simulator</div>
             </div>
           </div>
 
@@ -241,7 +246,7 @@ function GameScreen({ state, dispatch, onEdit, onSignOut }: {
                   title={soon ? `${route.title}: coming soon` : locked ? `${route.title}: locked. ${access[r].reason}` : route.title}
                   onClick={() => (locked ? setWhy(r) : dispatch({ type: "SELECT_ROUTE", route: r }))}
                   className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition-all duration-200 ${
-                    active ? "bg-white/10 text-white shadow-sm" : soon ? "cursor-not-allowed text-zinc-600" : locked ? "text-zinc-600 hover:text-zinc-400" : "text-zinc-400 hover:text-zinc-200"}`}
+                    active ? "bg-white/10 text-white shadow-sm" : soon ? "cursor-not-allowed text-zinc-500" : locked ? "text-zinc-400/90 hover:text-zinc-200" : "text-zinc-400 hover:text-zinc-200"}`}
                 >
                   {locked && <Lock className="h-3 w-3" aria-label="Locked" />}
                   {route.short}
@@ -294,10 +299,9 @@ function GameScreen({ state, dispatch, onEdit, onSignOut }: {
       <LevelBanner />
       <AwardToast />
       <Tutorial forceOpen={helpOpen} onClose={() => setHelpOpen(false)} />
-      <footer className="relative z-10 mx-auto max-w-6xl border-t border-white/10 px-4 py-6 text-[11px] leading-relaxed text-zinc-500 sm:px-6">
+      <footer className="relative z-10 mx-auto max-w-6xl border-t border-white/10 px-4 py-6 text-[11px] leading-relaxed text-zinc-400 sm:px-6">
         A simulation for entertainment. It is not legal or immigration advice. Numbers are illustrative; rules, fees and
-        cutoffs change often, so check IRCC (canada.ca) before you act. We count plays anonymously (routes and endings,
-        never your name or profile) to improve the game.
+        cutoffs change often, so check IRCC (canada.ca) before you act. Everything you enter stays on this device.
       </footer>
       {why ? <LockedModal route={why} access={access} onClose={() => setWhy(null)} onEdit={() => { setWhy(null); onEdit(); }}
         onPlayWes={() => { setWhy(null); dispatch({ type: "SELECT_ROUTE", route: "WES_FIRST" }); }} /> : null}

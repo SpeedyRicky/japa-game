@@ -116,11 +116,11 @@ function HudMeter({ spec, value }: { spec: BarSpec; value: number }) {
           {delta.n !== 0 && <span key={delta.key} className="absolute inset-0 animate-[pulse-ring_0.8s_ease-out] rounded-2xl border border-white/40" />}
           <Icon className="h-4 w-4" aria-hidden />
         </span>
-        <div className="min-w-0 flex-1">
+        <dl className="min-w-0 flex-1">
           <dt className="text-[11px] uppercase leading-tight tracking-wider text-zinc-400">{spec.label}</dt>
           <dd className="truncate font-mono text-sm font-semibold text-white">{shown}</dd>
           {spec.format === "cad" ? <dd className="truncate font-mono text-[10px] text-zinc-500">≈ {shortNaira(value * NGN_PER_CAD)}</dd> : null}
-        </div>
+        </dl>
       </div>
       <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-black/40">
         <div className={`h-full rounded-full bg-gradient-to-r ${theme.bar} transition-all duration-700 ease-out`} style={{ width: `${pct}%` }} />
@@ -298,9 +298,9 @@ export function LagosStageLayout({ run, dispatch }: LayoutProps) {
           </p>
           <p className="title-shimmer text-xl font-black tracking-tight sm:text-3xl">{t(cfg.tagline)}</p>
         </div>
-        <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {cfg.bars.map((b) => <HudMeter key={b.key} spec={b} value={valueOf(run, b.key)} />)}
-        </dl>
+        </div>
         <CrsBreakdown run={run} />
       </div>
 
